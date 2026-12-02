@@ -19,7 +19,9 @@ try {
   if (wallpaper) {
     applyWallpaper(wallpaper);
   }
-} catch {}
+} catch {
+  // Storage may be disabled; keep the usual theme background.
+}
 
 // Hand off the validated preferences without rereading storage or resolving fonts.
 window.__heliumTabPreferences = preferences;

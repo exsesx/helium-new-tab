@@ -27,6 +27,7 @@ export async function showWallpaperFile(id) {
       displayedUrl = url;
     }
   } catch {
+    // The preview still works if browser storage was cleared or is unavailable.
   } finally {
     if (url && url !== displayedUrl) {
       URL.revokeObjectURL(url);

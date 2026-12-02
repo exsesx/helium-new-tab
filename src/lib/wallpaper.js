@@ -5,7 +5,9 @@ export function readWallpaper(stored) {
 
   try {
     photo = JSON.parse(stored);
-  } catch {}
+  } catch {
+    // An unreadable record falls back to the user's color or appearance.
+  }
 
   if (
     typeof photo?.id === "string" &&
