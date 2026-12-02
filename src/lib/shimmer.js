@@ -5,8 +5,6 @@ import {
   isIntroComplete,
 } from "../vendor/prism/gradient-shimmer.ts";
 
-// Prism holds a plain surface for 700 ms (INTRO.delay) before the reveal, which suits a page
-// loading in. After a click in Customize it reads as lag, so the reveal starts at once.
 const PRISM_INTRO_DELAY_MS = 700;
 
 export function startShimmer(onContextLost, { intro = false } = {}) {
@@ -92,7 +90,6 @@ export function startShimmer(onContextLost, { intro = false } = {}) {
   resize();
 
   if (introAnimation) {
-    // As in Prism, reveal the canvas only after its first frame is drawn.
     canvas.style.opacity = "0";
     canvas.style.transition = "opacity 0.3s";
     frame = requestAnimationFrame((time) => {

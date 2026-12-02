@@ -82,11 +82,6 @@ export function readPreferences(value) {
 
   if (typeof value.pageColor === "string" && /^#[\da-f]{6}$/i.test(value.pageColor)) {
     result.pageColor = value.pageColor.toLowerCase();
-
-    // Earlier wallpaper settings used the presence of a color as the mode.
-    if (value.backdrop === undefined) {
-      result.backdrop = backdrops.solid;
-    }
   }
 
   if (typeof value.showClock === "boolean") {

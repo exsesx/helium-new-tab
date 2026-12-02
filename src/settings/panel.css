@@ -19,8 +19,6 @@ dialog {
   box-shadow: -12px 0 60px #0002;
   transform: translateX(100%);
   opacity: 0;
-  /* Closing slides out on the same sheet curve, a little quicker than opening. The fade
-     trails the slide, so the panel is seen leaving instead of vanishing on the spot. */
   transition:
     transform 220ms cubic-bezier(0.32, 0.72, 0, 1),
     opacity 220ms ease,
@@ -28,7 +26,6 @@ dialog {
     overlay 220ms allow-discrete;
 }
 
-/* Opening settles in like a sheet, a little slower than it leaves. */
 dialog[open] {
   transform: translateX(0);
   opacity: 1;
@@ -97,7 +94,6 @@ h2 {
   height: 18px;
 }
 
-/* Says when a change is saved on this device but sync has not taken it. */
 .sync-status {
   margin: -4px 0 14px;
   color: var(--error);
@@ -127,7 +123,6 @@ h2 {
   font-size: 14px;
 }
 
-/* Help that belongs to the setting row directly above it. */
 .setting-help {
   margin: 0 0 20px;
   color: var(--muted);
@@ -404,7 +399,6 @@ h2 {
   padding: 4px 6px;
 }
 
-/* Fast clicks on a row toggle it; they should not also select its text. */
 .setting > label {
   user-select: none;
   min-width: 0;
@@ -527,7 +521,6 @@ input[type="checkbox"]:checked:before {
   }
 }
 
-/* Reduced motion keeps fades and color changes, but nothing slides, scales, or turns. */
 @media (prefers-reduced-motion: reduce) {
   dialog {
     transform: none !important;
@@ -605,7 +598,6 @@ input[type="checkbox"]:checked:before {
   padding-block: 12px;
 }
 
-/* The select arrow's chevron, pointing right when closed and down when open. */
 .font-overrides summary::before {
   content: "";
   flex-shrink: 0;
@@ -617,16 +609,13 @@ input[type="checkbox"]:checked:before {
   transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-/* Lift the rotated corner back to the text's center, as the select arrows do. */
 .font-overrides[open] summary::before {
   transform: translateY(-25%) rotate(45deg);
 }
 
-/* Older browsers without ::details-content open the section at once. */
 .font-overrides::details-content {
   block-size: 0;
   overflow: clip;
-  /* Leave room for the focus rings of full-width fields. */
   margin-inline: -4px;
   padding-inline: 4px;
   transition:
@@ -680,8 +669,6 @@ input[type="checkbox"]:checked:before {
   min-width: 0;
 }
 
-/* While pinned sites are off, the group dims as one. Controls that are disabled on their own,
-   such as the first site's move-up button, keep their usual dimming inside it. */
 .pinned-site-controls:disabled {
   opacity: 0.5;
 }
@@ -702,7 +689,6 @@ input[type="checkbox"]:checked:before {
   display: none;
 }
 
-/* Rows sit on the same surface and radius as the selects. */
 .pinned-site-item {
   display: flex;
   align-items: center;

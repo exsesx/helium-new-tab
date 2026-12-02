@@ -1,5 +1,3 @@
-/* The drawer follows Appearance. On solid backgrounds the search field uses the
-   same palette definitions, selected by the contrast of the page instead. */
 :root,
 :root[data-color-ink="dark"]:not([data-wallpaper]) #search-form {
   --shimmer-base: #f4f7ff;
@@ -92,7 +90,6 @@ body {
   background: transparent;
 }
 
-/* A finished background before the optional renderer starts, or if WebGL is unavailable. */
 @media (forced-colors: none) {
   :root[data-backdrop="shimmer"]:not([data-wallpaper]) {
     background-color: var(--shimmer-base);
@@ -770,8 +767,6 @@ kbd {
   --shimmer-speed-up-shine-boost: 0.15;
 }
 
-/* The renderer draws over Prism's plain surface instead of the static bands. Picking Shimmer
-   in Customize shows that surface while the renderer loads, so the entrance starts from it. */
 :root[data-backdrop="shimmer"]:not([data-wallpaper]):is([data-shimmer-intro], :has(#shimmer)) body {
   background: #fbfcff;
 }

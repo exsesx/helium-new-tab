@@ -57,9 +57,7 @@ async function forgetFile(id) {
   }
 }
 
-// Keep still images exactly as selected, including their color profile and
-// bit depth. Only animated files need a new encoding to freeze their first frame.
-async function stillImage(file, bitmap) {
+async function freezeIfAnimated(file, bitmap) {
   if (file.type === "image/jpeg") {
     return file;
   }
@@ -94,7 +92,13 @@ export async function saveWallpaper(file) {
     const small = resize(bitmap, 512);
     const darkInk = photoUsesDarkInk(small);
     const preview = await dataUrl(await small.convertToBlob({ type: "image/webp", quality: 0.68 }));
-    const blob = await stillImage(file, bitmap);
+    // Every new tab decodes this file, so a photo larger than the screen is scaled to it.
+    // Smaller photos keep their original bytes, color profile, and bit depth.
+    const screenSide = Math.round(Math.max(screen.width, screen.height) * devicePixelRatio);
+    const blob =
+      Math.max(bitmap.width, bitmap.height) > screenSide
+        ? await resize(bitmap, screenSide).convertToBlob({ type: "image/webp", quality: 0.9 })
+        : await freezeIfAnimated(file, bitmap);
     const directory = await navigator.storage.getDirectory();
     const handle = await directory.getFileHandle(id, { create: true });
     const writer = await handle.createWritable();

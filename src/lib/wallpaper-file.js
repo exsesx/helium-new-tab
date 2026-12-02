@@ -1,6 +1,5 @@
 let displayedUrl;
 
-// Called only for a chosen photo. Keep its preview visible until decode finishes.
 export async function showWallpaperFile(id) {
   if (displayedUrl) {
     URL.revokeObjectURL(displayedUrl);
@@ -28,7 +27,6 @@ export async function showWallpaperFile(id) {
       displayedUrl = url;
     }
   } catch {
-    // The preview still works if browser storage was cleared or is unavailable.
   } finally {
     if (url && url !== displayedUrl) {
       URL.revokeObjectURL(url);

@@ -141,7 +141,6 @@ test("chooses a local wallpaper, paints it without app.js, and removes it across
   await page.getByRole("radio", { name: "Personal photo" }).check();
   await expect(page.locator("html")).toHaveCSS("background-image", /blob:/);
 
-  // Compare the image actually displayed after a fresh tab, not its preview.
   await page.reload();
   await expect(page.locator("html")).toHaveCSS("background-image", /blob:/);
   const displayedBytes = await page.evaluate(async () => {
@@ -179,6 +178,36 @@ test("chooses a local wallpaper, paints it without app.js, and removes it across
   await expect(second.locator("body")).toHaveCSS("background-image", /linear-gradient/, {
     pseudo: "before",
   });
+});
+
+test("a photo larger than the screen is stored at screen size", async ({ page }) => {
+  await page.goto("/");
+  const screenSide = await page.evaluate(
+    () => Math.max(screen.width, screen.height) * devicePixelRatio,
+  );
+  const largePhoto = await page.evaluate(async (width) => {
+    const canvas = new OffscreenCanvas(width, 40);
+    canvas.getContext("2d").fillRect(0, 0, width, 40);
+    const blob = await canvas.convertToBlob({ type: "image/png" });
+
+    return Array.from(new Uint8Array(await blob.arrayBuffer()));
+  }, screenSide * 2);
+
+  await page.getByRole("button", { name: "Customize" }).click();
+  await page.locator("#wallpaper").setInputFiles({
+    name: "large.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(largePhoto),
+  });
+  await expect(page.locator("html")).toHaveCSS("background-image", /blob:/);
+
+  const stored = await page.evaluate(async () => {
+    const url = document.documentElement.style.backgroundImage.slice(5, -2);
+    const bitmap = await createImageBitmap(await (await fetch(url)).blob());
+
+    return { width: bitmap.width, height: bitmap.height };
+  });
+  expect(stored).toEqual({ width: screenSide, height: 20 });
 });
 
 test("Shimmer keeps its static bands if WebGL is unavailable", async ({ page }) => {

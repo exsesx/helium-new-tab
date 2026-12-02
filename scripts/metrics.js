@@ -26,7 +26,6 @@ const remote = new Set();
 const browser = context.browser().version();
 
 try {
-  // The first tab uses a fresh profile; the next ten share its browser and cache.
   for (let index = 0; index < 11; index++) {
     const page = await context.newPage();
     const requests = new Set();

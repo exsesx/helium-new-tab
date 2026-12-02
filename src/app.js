@@ -2,7 +2,6 @@ import { createTranslator, languages, resolveLanguage } from "./i18n/index.js";
 import { createClock } from "./lib/clock.js";
 import {
   backdrops,
-  DEFAULT_PAGE_COLOR,
   PINNED_SITES_KEY,
   PREFERENCES_KEY,
   readPinnedSites,
@@ -42,8 +41,7 @@ const shimmerMotion = matchMedia(
 );
 let shimmer;
 let shimmerUnavailable = false;
-// Set when someone picks Shimmer in Customize; ordinary new tabs skip the entrance.
-let shimmerIntro = false;
+let introRequestedInSettings = false;
 const canShowShimmer = () =>
   document.documentElement.dataset.backdrop === backdrops.shimmer &&
   !document.documentElement.dataset.wallpaper &&
@@ -55,15 +53,17 @@ function requestShimmerIntro() {
     return;
   }
 
-  // Hide the static bands so the entrance starts from Prism's plain surface.
-  shimmerIntro = true;
+  introRequestedInSettings = true;
   document.documentElement.dataset.shimmerIntro = "";
 }
 
 function endShimmerIntro() {
-  shimmerIntro = false;
+  introRequestedInSettings = false;
   delete document.documentElement.dataset.shimmerIntro;
 }
+
+const afterNextPaint = () =>
+  new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
 
 async function syncShimmer() {
   if (shimmerUnavailable) {
@@ -86,17 +86,7 @@ async function syncShimmer() {
     return;
   }
 
-  // Give the static background a paint before asking the GPU to compile anything.
-  await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
-  if (!canShowShimmer()) {
-    endShimmerIntro();
-
-    return;
-  }
-
-  if (shimmer) {
-    return;
-  }
+  await afterNextPaint();
 
   const renderer = await import("./lib/shimmer.js").catch(() => null);
 
@@ -105,7 +95,7 @@ async function syncShimmer() {
       () => {
         shimmer = undefined;
       },
-      { intro: shimmerIntro },
+      { intro: introRequestedInSettings },
     );
     shimmerUnavailable = !shimmer;
   }
@@ -280,9 +270,10 @@ function updatePreference(key, value) {
   }
 
   if (key === "backdrop" && value === backdrops.solid && !preferences.pageColor) {
-    // Pick the first swatch in this appearance, then sync it like any chosen color.
-    const dark = getComputedStyle(document.documentElement).colorScheme === "dark";
-    preferences.pageColor = dark ? "#242c48" : DEFAULT_PAGE_COLOR;
+    // The first swatch for this appearance, synced like any chosen color.
+    preferences.pageColor = getComputedStyle(document.documentElement)
+      .getPropertyValue("--solid-default")
+      .trim();
   }
 
   preferences[key] = value;

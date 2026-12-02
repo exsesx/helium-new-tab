@@ -1,5 +1,3 @@
-// Only this small preview is read synchronously. The display image stays in the
-// origin-private file system, which neither syncs nor requires a permission prompt.
 export const WALLPAPER_KEY = "helium-tab-wallpaper";
 
 export function readWallpaper(stored) {
@@ -7,9 +5,7 @@ export function readWallpaper(stored) {
 
   try {
     photo = JSON.parse(stored);
-  } catch {
-    // An unreadable record falls back to the user's color or appearance.
-  }
+  } catch {}
 
   if (
     typeof photo?.id === "string" &&
@@ -36,7 +32,8 @@ export function applyWallpaper(stored) {
   }
 }
 
-// Pick black or white by relative luminance (equal contrast at about 0.179).
+const EQUAL_CONTRAST_LUMINANCE = 0.179;
+
 export function useDarkInk(rgb) {
   const [r, g, b] = rgb.map((byte) => {
     const channel = byte / 255;
@@ -44,5 +41,5 @@ export function useDarkInk(rgb) {
     return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
   });
 
-  return r * 0.2126 + g * 0.7152 + b * 0.0722 > 0.179;
+  return r * 0.2126 + g * 0.7152 + b * 0.0722 > EQUAL_CONTRAST_LUMINANCE;
 }
