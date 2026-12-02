@@ -1,6 +1,8 @@
 import { createTranslator, languages, resolveLanguage } from "./i18n/index.js";
 import { createClock } from "./lib/clock.js";
 import {
+  backdrops,
+  DEFAULT_PAGE_COLOR,
   PINNED_SITES_KEY,
   PREFERENCES_KEY,
   readPinnedSites,
@@ -15,6 +17,7 @@ import {
 } from "./lib/service-icons.js";
 import { showSiteFavicons } from "./lib/site-favicons.js";
 import { renderPinnedSites } from "./lib/site-tiles.js";
+import { applyWallpaper, WALLPAPER_KEY } from "./lib/wallpaper.js";
 import {
   createChangeOrder,
   createSyncWriter,
@@ -24,6 +27,100 @@ import {
   readSyncedSnapshot,
 } from "./lib/sync.js";
 import { applyAppearance, loadPinnedSites } from "./lib/preferences.js";
+
+function showStoredWallpaper() {
+  const id = document.documentElement.dataset.wallpaper;
+  void import("./lib/wallpaper-file.js").then(({ showWallpaperFile }) => showWallpaperFile(id));
+}
+
+if (document.documentElement.dataset.wallpaper) {
+  showStoredWallpaper();
+}
+
+const shimmerMotion = matchMedia(
+  "(prefers-reduced-motion: no-preference) and (forced-colors: none)",
+);
+let shimmer;
+let shimmerUnavailable = false;
+// Set when someone picks Shimmer in Customize; ordinary new tabs skip the entrance.
+let shimmerIntro = false;
+const canShowShimmer = () =>
+  document.documentElement.dataset.backdrop === backdrops.shimmer &&
+  !document.documentElement.dataset.wallpaper &&
+  !document.hidden &&
+  shimmerMotion.matches;
+
+function requestShimmerIntro() {
+  if (shimmer || shimmerUnavailable || !shimmerMotion.matches) {
+    return;
+  }
+
+  // Hide the static bands so the entrance starts from Prism's plain surface.
+  shimmerIntro = true;
+  document.documentElement.dataset.shimmerIntro = "";
+}
+
+function endShimmerIntro() {
+  shimmerIntro = false;
+  delete document.documentElement.dataset.shimmerIntro;
+}
+
+async function syncShimmer() {
+  if (shimmerUnavailable) {
+    endShimmerIntro();
+
+    return;
+  }
+
+  if (!canShowShimmer()) {
+    shimmer?.stop();
+    shimmer = undefined;
+    endShimmerIntro();
+
+    return;
+  }
+
+  if (shimmer) {
+    shimmer.updateColor();
+
+    return;
+  }
+
+  // Give the static background a paint before asking the GPU to compile anything.
+  await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+  if (!canShowShimmer()) {
+    endShimmerIntro();
+
+    return;
+  }
+
+  if (shimmer) {
+    return;
+  }
+
+  const renderer = await import("./lib/shimmer.js").catch(() => null);
+
+  if (canShowShimmer() && !shimmer && !shimmerUnavailable) {
+    shimmer = renderer?.startShimmer(
+      () => {
+        shimmer = undefined;
+      },
+      { intro: shimmerIntro },
+    );
+    shimmerUnavailable = !shimmer;
+  }
+
+  endShimmerIntro();
+}
+
+new MutationObserver(syncShimmer).observe(document.documentElement, {
+  attributes: true,
+  attributeFilter: ["data-backdrop", "data-wallpaper", "data-theme"],
+});
+shimmerMotion.addEventListener("change", syncShimmer);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", syncShimmer);
+document.addEventListener("visibilitychange", syncShimmer);
+void syncShimmer();
 
 const $ = (id) => document.getElementById(id);
 
@@ -117,6 +214,24 @@ function applyPreferences(updateAppearance = true) {
 
 let settings;
 let settingsLoading = false;
+let settingsStyle;
+
+function loadSettingsStyle() {
+  settingsStyle ??= new Promise((resolve, reject) => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "settings/panel.css";
+    link.onload = resolve;
+    link.onerror = () => {
+      link.remove();
+      settingsStyle = undefined;
+      reject(new Error("Could not load Customize styles"));
+    };
+    document.head.append(link);
+  });
+
+  return settingsStyle;
+}
 
 $("open-settings").addEventListener("click", async () => {
   if (settingsLoading) {
@@ -128,7 +243,10 @@ $("open-settings").addEventListener("click", async () => {
 
   try {
     if (!settings) {
-      const { createSettings } = await import("./settings/panel.js");
+      const [{ createSettings }] = await Promise.all([
+        import("./settings/panel.js"),
+        loadSettingsStyle(),
+      ]);
 
       settings = createSettings({
         getPreferences: () => preferences,
@@ -157,6 +275,16 @@ $("open-settings").addEventListener("click", async () => {
 });
 
 function updatePreference(key, value) {
+  if (key === "backdrop" && value === backdrops.shimmer) {
+    requestShimmerIntro();
+  }
+
+  if (key === "backdrop" && value === backdrops.solid && !preferences.pageColor) {
+    // Pick the first swatch in this appearance, then sync it like any chosen color.
+    const dark = getComputedStyle(document.documentElement).colorScheme === "dark";
+    preferences.pageColor = dark ? "#242c48" : DEFAULT_PAGE_COLOR;
+  }
+
   preferences[key] = value;
   changeOrder.stamp(preferences);
   preferenceChanges++;
@@ -224,6 +352,12 @@ function applyExternal(value) {
 }
 
 window.addEventListener("storage", (event) => {
+  if (event.key === WALLPAPER_KEY || event.key === null) {
+    applyWallpaper(event.newValue);
+    showStoredWallpaper();
+    settings?.refresh();
+  }
+
   if (event.key !== PREFERENCES_KEY && event.key !== null) {
     return;
   }

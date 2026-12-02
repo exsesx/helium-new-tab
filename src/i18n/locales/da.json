@@ -63,5 +63,18 @@
   "siteNameFor": "Navn til {site}",
   "moveSiteUp": "Flyt {site} op",
   "moveSiteDown": "Flyt {site} ned",
-  "removeSite": "Fjern {site}"
+  "removeSite": "Fjern {site}",
+  "wallpaper": "Personligt foto",
+  "wallpaperError": "Billedet kunne ikke gemmes. Prøv et andet billede.",
+  "pageColor": "Baggrundsfarve",
+  "pageBackground": "Baggrund",
+  "themeBackground": "Tema",
+  "solidColor": "Ensfarvet",
+  "choosePhoto": "Vælg foto…",
+  "replacePhoto": "Erstat…",
+  "removePhoto": "Fjern",
+  "photoLocal": "Kun på denne enhed. Fotoet dækker den valgte baggrund.",
+  "clockAndDate": "Ur og dato",
+  "searchShortcuts": "Søgning og genveje",
+  "fonts": "Skrifttyper"
 }

@@ -63,5 +63,18 @@
   "siteNameFor": "Ime za {site}",
   "moveSiteUp": "Premakni {site} gor",
   "moveSiteDown": "Premakni {site} dol",
-  "removeSite": "Odstrani {site}"
+  "removeSite": "Odstrani {site}",
+  "wallpaper": "Lastna fotografija",
+  "wallpaperError": "Slike ni bilo mogoče shraniti. Poskusite z drugo.",
+  "pageColor": "Barva ozadja",
+  "pageBackground": "Ozadje",
+  "themeBackground": "Tema",
+  "solidColor": "Enobarvno",
+  "choosePhoto": "Izberi fotografijo…",
+  "replacePhoto": "Zamenjaj…",
+  "removePhoto": "Odstrani",
+  "photoLocal": "Samo v tej napravi. Fotografija prekrije izbrano ozadje.",
+  "clockAndDate": "Ura in datum",
+  "searchShortcuts": "Iskanje in bližnjice",
+  "fonts": "Pisave"
 }

@@ -63,5 +63,18 @@
   "siteNameFor": "Nom per a {site}",
   "moveSiteUp": "Mou {site} amunt",
   "moveSiteDown": "Mou {site} avall",
-  "removeSite": "Treu {site}"
+  "removeSite": "Treu {site}",
+  "wallpaper": "Foto personal",
+  "wallpaperError": "No s’ha pogut desar la imatge. Prova’n una altra.",
+  "pageColor": "Color de fons",
+  "pageBackground": "Fons",
+  "themeBackground": "Tema",
+  "solidColor": "Color llis",
+  "choosePhoto": "Tria una foto…",
+  "replacePhoto": "Substitueix…",
+  "removePhoto": "Elimina",
+  "photoLocal": "Només en aquest dispositiu. La foto cobreix el fons que has triat.",
+  "clockAndDate": "Rellotge i data",
+  "searchShortcuts": "Cerca i dreceres",
+  "fonts": "Tipus de lletra"
 }

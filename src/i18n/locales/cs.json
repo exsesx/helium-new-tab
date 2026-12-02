@@ -63,5 +63,18 @@
   "siteNameFor": "Název pro {site}",
   "moveSiteUp": "Posunout {site} nahoru",
   "moveSiteDown": "Posunout {site} dolů",
-  "removeSite": "Odebrat {site}"
+  "removeSite": "Odebrat {site}",
+  "wallpaper": "Vlastní fotka",
+  "wallpaperError": "Obrázek se nepodařilo uložit. Zkuste jiný.",
+  "pageColor": "Barva pozadí",
+  "pageBackground": "Pozadí",
+  "themeBackground": "Motiv",
+  "solidColor": "Jednolitá barva",
+  "choosePhoto": "Vybrat fotku…",
+  "replacePhoto": "Nahradit…",
+  "removePhoto": "Odebrat",
+  "photoLocal": "Pouze na tomto zařízení. Fotka překryje zvolené pozadí.",
+  "clockAndDate": "Hodiny a datum",
+  "searchShortcuts": "Vyhledávání a zkratky",
+  "fonts": "Písma"
 }

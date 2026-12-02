@@ -63,5 +63,18 @@
   "siteNameFor": "{site} の名前",
   "moveSiteUp": "{site} を上に移動",
   "moveSiteDown": "{site} を下に移動",
-  "removeSite": "{site} を削除"
+  "removeSite": "{site} を削除",
+  "wallpaper": "自分の写真",
+  "wallpaperError": "画像を保存できませんでした。別の画像をお試しください。",
+  "pageColor": "背景色",
+  "pageBackground": "背景",
+  "themeBackground": "テーマ",
+  "solidColor": "単色",
+  "choosePhoto": "写真を選択…",
+  "replacePhoto": "変更…",
+  "removePhoto": "削除",
+  "photoLocal": "このデバイスのみ。写真は選択した背景の上に表示されます。",
+  "clockAndDate": "時計と日付",
+  "searchShortcuts": "検索とショートカット",
+  "fonts": "フォント"
 }

@@ -1,5 +1,13 @@
 import markup from "./panel.html" with { type: "text" };
-import { fontFamily, fonts, PINNED_SITES_LIMIT, siteHost } from "../lib/model.js";
+import { createTimeFormatter } from "../lib/clock.js";
+import {
+  backdrops,
+  DEFAULT_PAGE_COLOR,
+  fontFamily,
+  fonts,
+  PINNED_SITES_LIMIT,
+  siteHost,
+} from "../lib/model.js";
 import {
   addPinnedSite,
   movePinnedSite,
@@ -9,6 +17,12 @@ import {
 import { serviceIconsSupported } from "../lib/service-icons.js";
 import { showSiteFavicons } from "../lib/site-favicons.js";
 import { createSiteIcon } from "../lib/site-tiles.js";
+import {
+  clearWallpaper,
+  getSavedWallpaper,
+  saveWallpaper,
+  setWallpaperActive,
+} from "./wallpaper.js";
 
 // Messages for the reasons addPinnedSite and renamePinnedSite give.
 const SITE_ERRORS = {
@@ -44,6 +58,57 @@ export function createSettings({
   const dialog = template.content.querySelector("dialog");
   const find = (id) => dialog.querySelector(`#${id}`);
 
+  const wallpaper = find("wallpaper");
+  const chooseWallpaper = find("choose-wallpaper");
+  const resetWallpaper = find("reset-wallpaper");
+  const thumbnail = find("wallpaper-thumbnail");
+  const photoChoice = dialog.querySelector('input[name="backdrop"][value="photo"]');
+  const wallpaperError = find("wallpaper-error");
+  const pageColor = find("page-color");
+
+  chooseWallpaper.addEventListener("click", () => wallpaper.click());
+
+  pageColor.addEventListener("change", () => {
+    onChange("pageColor", pageColor.value);
+    sync();
+  });
+
+  wallpaper.addEventListener("change", async () => {
+    const file = wallpaper.files[0];
+
+    if (!file) {
+      return;
+    }
+
+    chooseWallpaper.disabled = true;
+    sync();
+    delete wallpaperError.dataset.i18n;
+    wallpaperError.textContent = "";
+
+    try {
+      await saveWallpaper(file);
+    } catch {
+      wallpaperError.dataset.i18n = "wallpaperError";
+    } finally {
+      wallpaper.value = "";
+      chooseWallpaper.disabled = false;
+      sync();
+    }
+  });
+
+  resetWallpaper.addEventListener("click", () => {
+    try {
+      clearWallpaper();
+      delete wallpaperError.dataset.i18n;
+      wallpaperError.textContent = "";
+      photoChoice.focus();
+    } catch {
+      wallpaperError.dataset.i18n = "wallpaperError";
+    }
+
+    sync();
+  });
+
   // The preview has no favicon permission, so it cannot show service icons.
   if (!serviceIconsSupported()) {
     find("service-icons-setting").hidden = true;
@@ -57,7 +122,6 @@ export function createSettings({
 
   const fields = [
     ["language", "language"],
-    ["theme", "theme"],
     ["background", "background"],
     ["show-clock", "showClock"],
     ["time-format", "timeFormat"],
@@ -69,14 +133,11 @@ export function createSettings({
     ...["ui", "mono", "clock", "date", "search"].map((key) => [`${key}-font`, `${key}Font`]),
   ];
 
-  // These settings change nothing in a light appearance or while the clock or date is hidden.
-  const usesDarkBackground = (preferences) => preferences.theme !== "light";
   const showsClock = (preferences) => preferences.showClock;
   const showsDate = (preferences) => preferences.showDate;
   const showsPinnedSites = (preferences) => preferences.showPinnedSites;
 
   const dependencies = [
-    ["background", usesDarkBackground],
     ["time-format", showsClock],
     ["show-seconds", showsClock],
     ["clock-font", showsClock],
@@ -198,6 +259,11 @@ export function createSettings({
   function renderSiteList(focus = focusedSiteControl()) {
     const sites = getPinnedSites();
     const state = JSON.stringify([sites, showsSiteFavicons()]);
+    const preferences = getPreferences();
+    const searchHint = preferences.typeToSearch ? translator.text("typeToSearch") : "/";
+    find("search-summary").textContent = preferences.showPinnedSites
+      ? `${translator.text("pinnedSites")} · ${sites.length}`
+      : searchHint;
 
     if (state === renderedSites) {
       return;
@@ -320,10 +386,80 @@ export function createSettings({
     }
   }
 
+  const choices = dialog.querySelectorAll('input[type="radio"]');
+
+  for (const choice of choices) {
+    choice.addEventListener("change", () => {
+      if (choice.name === "backdrop") {
+        const photo = getSavedWallpaper();
+        const wantsPhoto = choice === photoChoice;
+
+        if (wantsPhoto && !photo) {
+          sync();
+          wallpaper.click();
+
+          return;
+        }
+
+        if (photo && wantsPhoto !== Boolean(document.documentElement.dataset.wallpaper)) {
+          try {
+            setWallpaperActive(photo, wantsPhoto);
+          } catch {
+            wallpaperError.dataset.i18n = "wallpaperError";
+            sync();
+
+            return;
+          }
+        }
+
+        if (wantsPhoto) {
+          sync();
+
+          return;
+        }
+      }
+
+      onChange(choice.name, choice.value);
+      sync();
+    });
+  }
+
+  function summarizeFonts() {
+    const prefs = getPreferences();
+    const families = ["ui", "mono"].map((key) =>
+      prefs[`${key}Font`] === "custom" && prefs[`${key}CustomFont`]
+        ? prefs[`${key}CustomFont`]
+        : translator.text("systemFont"),
+    );
+    find("font-summary").textContent = [...new Set(families)].join(" · ");
+  }
+
   function sync() {
+    const preferences = getPreferences();
+    const root = document.documentElement;
+    const hasPhoto = Boolean(root.dataset.wallpaper);
+    const savedPhoto = getSavedWallpaper();
+    chooseWallpaper.parentElement.hidden = !hasPhoto;
+    find("photo-local").hidden = !hasPhoto;
+    resetWallpaper.disabled = chooseWallpaper.disabled;
+    thumbnail.style.backgroundImage = savedPhoto ? `url("${savedPhoto.preview}")` : "";
+    thumbnail.firstElementChild.toggleAttribute("hidden", Boolean(savedPhoto));
+    pageColor.value = preferences.pageColor || DEFAULT_PAGE_COLOR;
+    const swatch =
+      preferences.backdrop === backdrops.solid ? pageColor.value : preferences.pageColor;
+    dialog.style.setProperty("--swatch", swatch);
+    find("color-row").hidden = hasPhoto || preferences.backdrop !== backdrops.solid;
+    find("dark-background-row").hidden = hasPhoto || preferences.backdrop !== backdrops.theme;
     translator.apply(dialog);
 
-    const preferences = getPreferences();
+    for (const choice of choices) {
+      if (choice.name === "backdrop") {
+        choice.checked = (hasPhoto ? photoChoice.value : preferences.backdrop) === choice.value;
+        choice.disabled = chooseWallpaper.disabled;
+      } else {
+        choice.checked = preferences[choice.name] === choice.value;
+      }
+    }
 
     for (const [id, key] of fields) {
       const field = find(id);
@@ -345,6 +481,26 @@ export function createSettings({
       previewFont(key);
     }
 
+    const clockParts = [];
+
+    if (preferences.showClock) {
+      const { hour12 } = createTimeFormatter(
+        preferences,
+        document.getElementById("clock").lang,
+      ).resolvedOptions();
+      clockParts.push(translator.text(hour12 ? "twelveHour" : "twentyFourHour"));
+
+      if (preferences.showSeconds) {
+        clockParts.push(translator.text("showSeconds"));
+      }
+    }
+
+    if (preferences.showDate) {
+      clockParts.push(translator.text("date"));
+    }
+
+    find("clock-summary").textContent = clockParts.join(" · ") || "—";
+    summarizeFonts();
     renderSiteList();
     showSyncStatus();
   }
@@ -364,6 +520,7 @@ export function createSettings({
     find(`${key}-custom-font`).addEventListener("input", (event) => {
       previewFont(key);
       onChange(`${key}CustomFont`, event.target.value);
+      summarizeFonts();
     });
   }
 

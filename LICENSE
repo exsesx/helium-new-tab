@@ -20,5 +20,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Third-party artwork is excluded from this MIT grant. See
-THIRD_PARTY_NOTICES.md and licenses/GPL-3.0.txt for its terms.
+Third-party artwork and the Helium Prism renderer in src/vendor/prism are
+excluded from this MIT grant. The extension as built and distributed combines
+them with this code and is licensed under GPL-3.0-only as a whole. See
+THIRD_PARTY_NOTICES.md and licenses/GPL-3.0.txt for those terms.

@@ -110,7 +110,8 @@ export async function build() {
   });
 
   await Bun.build({
-    entrypoints: [`${root}src/style.css`],
+    entrypoints: [`${root}src/style.css`, `${root}src/settings/panel.css`],
+    root: `${root}src`,
     outdir: `${root}dist`,
     minify: true,
   });

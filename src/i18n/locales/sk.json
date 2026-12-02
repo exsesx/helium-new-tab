@@ -63,5 +63,18 @@
   "siteNameFor": "Názov pre {site}",
   "moveSiteUp": "Posunúť {site} nahor",
   "moveSiteDown": "Posunúť {site} nadol",
-  "removeSite": "Odstrániť {site}"
+  "removeSite": "Odstrániť {site}",
+  "wallpaper": "Vlastná fotka",
+  "wallpaperError": "Obrázok sa nepodarilo uložiť. Skúste iný.",
+  "pageColor": "Farba pozadia",
+  "pageBackground": "Pozadie",
+  "themeBackground": "Motív",
+  "solidColor": "Jedna farba",
+  "choosePhoto": "Vybrať fotku…",
+  "replacePhoto": "Nahradiť…",
+  "removePhoto": "Odstrániť",
+  "photoLocal": "Iba na tomto zariadení. Fotka prekrýva zvolené pozadie.",
+  "clockAndDate": "Hodiny a dátum",
+  "searchShortcuts": "Vyhľadávanie a skratky",
+  "fonts": "Písma"
 }

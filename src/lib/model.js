@@ -3,6 +3,8 @@ import { languages } from "../i18n/languages.js";
 export const PREFERENCES_KEY = "helium-tab";
 // Pinned sites sync as their own item, so the list stays within sync's per-item size limit.
 export const PINNED_SITES_KEY = "helium-tab-sites";
+export const DEFAULT_PAGE_COLOR = "#dbe4ff";
+export const backdrops = { theme: "theme", shimmer: "shimmer", solid: "solid" };
 
 export const fonts = {
   system: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
@@ -12,6 +14,8 @@ export const fonts = {
 export const defaults = {
   theme: "system",
   background: "blend",
+  backdrop: backdrops.theme,
+  pageColor: "",
   language: "auto",
   showClock: true,
   timeFormat: "auto",
@@ -38,6 +42,7 @@ const componentFonts = ["inherit", "ui", "mono", "custom"];
 // Every accepted value of the preferences that pick one of a fixed set of choices.
 const ALLOWED = {
   background: ["blend", "helium"],
+  backdrop: Object.values(backdrops),
   theme: ["system", "light", "dark"],
   timeFormat: ["auto", "12h", "24h"],
   uiFont: fontSources,
@@ -73,6 +78,15 @@ export function readPreferences(value) {
 
   if (Object.hasOwn(languages, value.language)) {
     result.language = value.language;
+  }
+
+  if (typeof value.pageColor === "string" && /^#[\da-f]{6}$/i.test(value.pageColor)) {
+    result.pageColor = value.pageColor.toLowerCase();
+
+    // Earlier wallpaper settings used the presence of a color as the mode.
+    if (value.backdrop === undefined) {
+      result.backdrop = backdrops.solid;
+    }
   }
 
   if (typeof value.showClock === "boolean") {

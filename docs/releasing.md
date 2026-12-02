@@ -37,7 +37,8 @@ uses the `zip` command available on macOS and GitHub's Ubuntu runners.
 
 For local installation, extract the ZIP and use **Load unpacked** on the extracted folder.
 When sharing a package, also make the matching source release available, including the
-editable artwork and build instructions. The artwork retains its GPL-3.0 license.
+editable artwork, the vendored Prism renderer and build instructions. The distributed
+extension is licensed under GPL-3.0-only as a whole.
 
 ### Refresh the bang catalog
 

@@ -63,5 +63,18 @@
   "siteNameFor": "Saidi {site} nimi",
   "moveSiteUp": "Liiguta {site} üles",
   "moveSiteDown": "Liiguta {site} alla",
-  "removeSite": "Eemalda {site}"
+  "removeSite": "Eemalda {site}",
+  "wallpaper": "Isiklik foto",
+  "wallpaperError": "Pilti ei saanud salvestada. Proovi teist pilti.",
+  "pageColor": "Taustavärv",
+  "pageBackground": "Taust",
+  "themeBackground": "Kujundus",
+  "solidColor": "Ühevärviline",
+  "choosePhoto": "Vali foto…",
+  "replacePhoto": "Asenda…",
+  "removePhoto": "Eemalda",
+  "photoLocal": "Ainult selles seadmes. Foto katab valitud tausta.",
+  "clockAndDate": "Kell ja kuupäev",
+  "searchShortcuts": "Otsing ja otseteed",
+  "fonts": "Fondid"
 }

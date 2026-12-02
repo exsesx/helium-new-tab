@@ -63,5 +63,18 @@
   "siteNameFor": "Назва для {site}",
   "moveSiteUp": "Перемістити {site} вгору",
   "moveSiteDown": "Перемістити {site} вниз",
-  "removeSite": "Вилучити {site}"
+  "removeSite": "Вилучити {site}",
+  "wallpaper": "Власне фото",
+  "wallpaperError": "Не вдалося зберегти зображення. Спробуйте інше.",
+  "pageColor": "Колір тла",
+  "pageBackground": "Тло",
+  "themeBackground": "Тема",
+  "solidColor": "Суцільний колір",
+  "choosePhoto": "Вибрати фото…",
+  "replacePhoto": "Замінити…",
+  "removePhoto": "Прибрати",
+  "photoLocal": "Лише на цьому пристрої. Фото закриває вибране тло.",
+  "clockAndDate": "Годинник і дата",
+  "searchShortcuts": "Пошук і ярлики",
+  "fonts": "Шрифти"
 }

@@ -63,5 +63,18 @@
   "siteNameFor": "{site} nosaukums",
   "moveSiteUp": "Pārvietot {site} uz augšu",
   "moveSiteDown": "Pārvietot {site} uz leju",
-  "removeSite": "Noņemt {site}"
+  "removeSite": "Noņemt {site}",
+  "wallpaper": "Personīgais fotoattēls",
+  "wallpaperError": "Neizdevās saglabāt attēlu. Izmēģiniet citu attēlu.",
+  "pageColor": "Fona krāsa",
+  "pageBackground": "Fons",
+  "themeBackground": "Motīvs",
+  "solidColor": "Vienkrāsains",
+  "choosePhoto": "Izvēlēties fotoattēlu…",
+  "replacePhoto": "Aizstāt…",
+  "removePhoto": "Noņemt",
+  "photoLocal": "Tikai šajā ierīcē. Fotoattēls pārklāj izvēlēto fonu.",
+  "clockAndDate": "Pulkstenis un datums",
+  "searchShortcuts": "Meklēšana un saīsnes",
+  "fonts": "Fonti"
 }

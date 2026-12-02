@@ -1,5 +1,6 @@
 import { loadPinnedSites, loadPreferences, applyAppearance } from "./lib/preferences.js";
 import { renderPinnedSites } from "./lib/site-tiles.js";
+import { applyWallpaper, WALLPAPER_KEY } from "./lib/wallpaper.js";
 import { resolveLanguage, translate } from "./i18n/languages.js";
 
 const preferences = loadPreferences();
@@ -11,6 +12,16 @@ const selection = resolveLanguage(preferences.language, navigator.languages);
 const messages = __PAGE_MESSAGES__[selection.language];
 document.title = messages.newTab;
 applyAppearance(preferences);
+
+try {
+  const wallpaper = localStorage.getItem(WALLPAPER_KEY);
+
+  if (wallpaper) {
+    applyWallpaper(wallpaper);
+  }
+} catch {
+  // Storage may be disabled; keep the usual theme background.
+}
 
 // Hand off the validated preferences without rereading storage or resolving fonts.
 window.__heliumTabPreferences = preferences;

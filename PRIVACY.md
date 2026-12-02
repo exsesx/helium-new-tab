@@ -12,7 +12,14 @@ telemetry, or backend. It does not collect or transmit browsing history.
 The extension makes no external network requests. Translations, images, scripts,
 and styles ship in the extension; custom fonts must already be installed on your device.
 
-**Customize → Show service icons** is off by default. Turning it on asks for the optional
+If you choose a wallpaper, the extension stores a local copy in your browser profile
+and makes a small preview for startup. Still images are kept unchanged, including any
+embedded metadata. Animated images are saved as a single frame. Neither copy is synced.
+Switching to another background keeps the saved copy on this device; selecting **Personal photo**
+and choosing **Remove** deletes it. Background choices,
+including Shimmer and solid colors, sync with the other appearance settings.
+
+**Customize → Search & shortcuts → Show service icons** is off by default. Turning it on asks for the optional
 `favicon` permission, which lets the extension read site icons your browser has already
 saved. While you type a recognized bang, the extension looks up the destination's icon in
 that local cache, and pinned sites show their icons from it. No icon service or website receives

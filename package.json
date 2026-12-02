@@ -2,11 +2,12 @@
   "name": "helium-new-tab",
   "version": "1.5.0",
   "private": true,
-  "license": "MIT",
+  "license": "MIT AND GPL-3.0-only",
   "type": "module",
   "scripts": {
     "dev": "bun scripts/dev.js",
     "build": "bun scripts/build.js",
+    "metrics": "bun run package && bun scripts/metrics.js",
     "bangs:refresh": "bun scripts/refresh-bangs.js",
     "lint": "oxlint --deny-warnings .",
     "lint:fix": "oxlint --fix --deny-warnings .",
@@ -17,6 +18,9 @@
     "test:e2e": "playwright test",
     "prepare": "husky",
     "package": "bun run build && bun scripts/package.js"
+  },
+  "dependencies": {
+    "ogl": "1.0.11"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

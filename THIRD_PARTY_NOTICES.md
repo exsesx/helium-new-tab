@@ -1,8 +1,23 @@
 # Third-party notices
 
 The original extension code is Copyright (c) 2026 Oleh Vanin, under the MIT license.
-Helium artwork remains under its upstream GPL-3.0 license, included in
-[licenses/GPL-3.0.txt](licenses/GPL-3.0.txt). The MIT license does not relicense that artwork.
+Helium artwork and the Helium Prism renderer remain under their upstream GPL-3.0 license,
+included in [licenses/GPL-3.0.txt](licenses/GPL-3.0.txt). The MIT license does not relicense
+them. Because the built extension includes the Prism renderer, the extension as distributed
+is licensed under GPL-3.0-only as a whole; the original code can still be reused separately
+under MIT.
+
+## Helium Prism Shimmer renderer
+
+`src/vendor/prism/gradient-shimmer.ts` and `src/vendor/prism/shaders/` come from
+[Helium Prism](https://github.com/imputnet/helium-prism) (`@imput/helium-prism`) at revision
+[`0d82f6e39f1c25108f33b1cb48e22811f49216d9`](https://github.com/imputnet/helium-prism/tree/0d82f6e39f1c25108f33b1cb48e22811f49216d9/src/lib),
+under GPL-3.0-only. On 2 December 2026 we changed the two shader imports from Vite's `?raw`
+suffix to Bun's text imports. The shaders are unchanged. `src/lib/shimmer.js` drives the
+renderer in place of Prism's Svelte component.
+
+The renderer uses [OGL](https://github.com/oframe/ogl) 1.0.11, released into the public
+domain under the Unlicense included in [licenses/OGL-Unlicense.txt](licenses/OGL-Unlicense.txt).
 
 ## Bang catalog
 

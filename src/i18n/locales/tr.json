@@ -63,5 +63,18 @@
   "siteNameFor": "{site} için ad",
   "moveSiteUp": "{site} sitesini yukarı taşı",
   "moveSiteDown": "{site} sitesini aşağı taşı",
-  "removeSite": "{site} sitesini kaldır"
+  "removeSite": "{site} sitesini kaldır",
+  "wallpaper": "Kişisel fotoğraf",
+  "wallpaperError": "Görsel kaydedilemedi. Başka bir görsel deneyin.",
+  "pageColor": "Arka plan rengi",
+  "pageBackground": "Arka plan",
+  "themeBackground": "Tema",
+  "solidColor": "Düz renk",
+  "choosePhoto": "Fotoğraf seç…",
+  "replacePhoto": "Değiştir…",
+  "removePhoto": "Kaldır",
+  "photoLocal": "Yalnızca bu cihazda. Fotoğraf seçilen arka planı kaplar.",
+  "clockAndDate": "Saat ve tarih",
+  "searchShortcuts": "Arama ve kısayollar",
+  "fonts": "Yazı tipleri"
 }

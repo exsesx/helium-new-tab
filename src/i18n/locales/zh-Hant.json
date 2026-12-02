@@ -63,5 +63,18 @@
   "siteNameFor": "{site} 的名稱",
   "moveSiteUp": "上移 {site}",
   "moveSiteDown": "下移 {site}",
-  "removeSite": "移除 {site}"
+  "removeSite": "移除 {site}",
+  "wallpaper": "個人相片",
+  "wallpaperError": "無法儲存這張圖片。請嘗試其他圖片。",
+  "pageColor": "背景顏色",
+  "pageBackground": "背景",
+  "themeBackground": "佈景主題",
+  "solidColor": "純色",
+  "choosePhoto": "選擇相片…",
+  "replacePhoto": "替換…",
+  "removePhoto": "移除",
+  "photoLocal": "僅儲存在此裝置上。相片會蓋住選取的背景。",
+  "clockAndDate": "時鐘與日期",
+  "searchShortcuts": "搜尋與捷徑",
+  "fonts": "字型"
 }

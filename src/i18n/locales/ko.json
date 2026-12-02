@@ -63,5 +63,18 @@
   "siteNameFor": "{site} 이름",
   "moveSiteUp": "{site} 위로 이동",
   "moveSiteDown": "{site} 아래로 이동",
-  "removeSite": "{site} 삭제"
+  "removeSite": "{site} 삭제",
+  "wallpaper": "개인 사진",
+  "wallpaperError": "이미지를 저장하지 못했습니다. 다른 이미지를 선택하세요.",
+  "pageColor": "배경색",
+  "pageBackground": "배경",
+  "themeBackground": "테마",
+  "solidColor": "단색",
+  "choosePhoto": "사진 선택…",
+  "replacePhoto": "교체…",
+  "removePhoto": "제거",
+  "photoLocal": "이 기기에만 적용됩니다. 사진이 선택한 배경을 덮습니다.",
+  "clockAndDate": "시계 및 날짜",
+  "searchShortcuts": "검색 및 바로가기",
+  "fonts": "글꼴"
 }

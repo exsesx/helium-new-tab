@@ -63,5 +63,18 @@
   "siteNameFor": "Sivuston {site} nimi",
   "moveSiteUp": "Siirrä {site} ylös",
   "moveSiteDown": "Siirrä {site} alas",
-  "removeSite": "Poista {site}"
+  "removeSite": "Poista {site}",
+  "wallpaper": "Oma kuva",
+  "wallpaperError": "Kuvaa ei voitu tallentaa. Kokeile toista kuvaa.",
+  "pageColor": "Taustaväri",
+  "pageBackground": "Tausta",
+  "themeBackground": "Teema",
+  "solidColor": "Tasaväri",
+  "choosePhoto": "Valitse kuva…",
+  "replacePhoto": "Vaihda…",
+  "removePhoto": "Poista",
+  "photoLocal": "Vain tällä laitteella. Kuva peittää valitun taustan.",
+  "clockAndDate": "Kello ja päivämäärä",
+  "searchShortcuts": "Haku ja pikakuvakkeet",
+  "fonts": "Fontit"
 }

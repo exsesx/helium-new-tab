@@ -1,6 +1,6 @@
 # Helium New Tab
 
-A minimal, unofficial new-tab extension inspired by [Helium's brand kit](https://helium.computer/brand) and [Prism](https://prism.helium.computer/). Plain HTML, CSS, and JavaScript, built with Bun. No runtime dependencies.
+A minimal, unofficial new-tab extension inspired by [Helium's brand kit](https://helium.computer/brand) and [Prism](https://prism.helium.computer/). Plain HTML, CSS, and JavaScript, built with Bun. Shimmer uses Helium Prism's own WebGL renderer.
 
 ## Install in Helium
 
@@ -23,6 +23,14 @@ Disable or remove Helium New Tab on the extensions page to restore your previous
 ## Features
 
 - Automatic light and dark appearance, with manual overrides and a Blended or Helium dark background.
+- In **Customize → Background**, choose **Theme**, **Shimmer**, **Solid color**, or **Personal photo**. Shimmer
+  follows your light or dark appearance. Its bands appear immediately; Prism's WebGL
+  renderer adds a slow wave at the display's refresh rate when available, with Prism's
+  entrance when you pick Shimmer. With reduced motion, the bands stay still. The choice syncs.
+  **Personal photo** shows a picture from this device only. It is kept when you switch to
+  another background, and **Remove** deletes it.
+  A small preview paints first while the local image decodes. Still PNG, JPEG, and WebP
+  files retain their original resolution and quality.
 - Optional clock and date, with 12-hour or 24-hour time and optional seconds.
 - 37 interface languages, with localized dates and times.
 - Custom installed fonts for the interface, clock, date, and search field.
@@ -31,12 +39,12 @@ Disable or remove Helium New Tab on the extensions page to restore your previous
   `next.js` searches. Local names such as `localhost:3000`, `printer.local`, and IP
   addresses open over HTTP. Start typing while the page has focus to search, even after
   pressing Escape in the address bar, or press `/` to focus search. Turn off
-  **Customize → Type anywhere to search** to leave only `/`.
+  **Customize → Search & shortcuts → Type anywhere to search** to leave only `/`.
   Hold Ctrl, Cmd, or Alt while pressing Enter or clicking the arrow, or middle-click the
   arrow, to open the result in a background tab and stay on this page, as links do. Add
   Shift to switch to the new tab, or hold only Shift to open a new window.
 - Up to eight pinned sites in a row below the clock and date, added, renamed, reordered, and
-  removed in **Customize**. They are off by default; turn on **Customize → Show pinned
+  removed in **Customize**. They are off by default; turn on **Customize → Search & shortcuts → Show pinned
   sites** to show the row. Turning it off again keeps the list. Sites are chosen by hand,
   never collected from browsing history. They are ordinary links, so Ctrl, Cmd, or a middle
   click opens a background tab and Shift opens a new window. Each shows a colored letter, or
@@ -65,7 +73,7 @@ Website addresses still open directly.
 The bundled catalog loads only when the input contains a bang. The extension does not download
 or cache catalog updates; new catalogs ship with extension releases. A weekly workflow opens
 a pull request with catalog updates; see [release instructions](docs/releasing.md).
-Turn on **Customize → Show service icons** to replace the search icon with the destination's
+Turn on **Customize → Search & shortcuts → Show service icons** to replace the search icon with the destination's
 favicon while you type a recognized bang. Icons come from the browser's own favicon cache
 through the optional `favicon` permission, which the browser asks you to grant when you turn
 the setting on. Nothing is downloaded, and sites you have never visited keep the search icon.
@@ -87,12 +95,13 @@ src/                       # Everything that ships: edit here
   manifest.json            # Extension metadata and permissions
   app.js                   # Search, clock, preferences, language switching
   bootstrap.js             # Synchronous title, appearance, font and page-text startup
-  style.css                # Page and settings styles
+  style.css                # New-tab page styles
   assets/                  # Tab favicons, extension SVG and raster icon sizes
   lib/                     # Preferences, font, search and date/time logic
-  settings/                # Lazy drawer markup and event handlers
+  settings/                # Drawer markup, styles and handlers loaded on first open
   i18n/                    # Language matching and translation loader
     locales/               # Editable JSON dictionaries
+  vendor/prism/            # Helium Prism's Shimmer renderer and shaders (GPL-3.0)
 scripts/                   # Bun build and preview/watch server
 tests/                     # Unit and build tests
 e2e/                       # Playwright tests against the preview
@@ -116,6 +125,13 @@ done
 - `bun run format` / `bun run format:check`: format source with Oxfmt or check it.
 - `bun test`: check routing, preferences, date/time, language resolution, translation coverage, loading failures, and language-switch races.
 - `bun run check`: lint, formatting, tests, and production build.
+- `bun run metrics`: rebuild and package the extension, then measure its default English new tab
+  in an unpacked, headless Chromium session. Uses the same Playwright browser setup as `test:e2e`.
+  The report shows release ZIP size, unpacked file bytes, and the unique local files requested
+  through load, clock initialization, and first contentful paint. Timings start at navigation,
+  excluding browser launch; the first tab uses a fresh profile and the next ten reuse it.
+  Compare timing runs on the same machine and browser. Pull requests and `main` builds put the
+  report in the **Checks** workflow run summary.
 - `bun run test:e2e`: drive the preview in Chromium with Playwright: theme painting,
   settings persistence, language switching, keyboard focus, and search destinations.
   Run `bun x playwright install chromium` once first, or point
@@ -165,8 +181,9 @@ See [release instructions](docs/releasing.md).
 
 ## License and privacy
 
-Original code is [MIT licensed](LICENSE), Copyright 2026 Oleh Vanin.
-Reused Helium artwork retains GPL-3.0; see [third-party notices](THIRD_PARTY_NOTICES.md).
+Original code is [MIT licensed](LICENSE), Copyright 2026 Oleh Vanin. Reused Helium artwork and
+the Helium Prism renderer retain GPL-3.0, so the extension as distributed is GPL-3.0-only as a
+whole; see [third-party notices](THIRD_PARTY_NOTICES.md).
 This is an unofficial project, not affiliated with or endorsed by Helium or imput.
 
 See the [privacy policy](PRIVACY.md). No analytics or backend is used.
