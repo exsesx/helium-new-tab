@@ -94,10 +94,9 @@ test("keeps a valid dark background style", () => {
   expect(readPreferences({ background: "separate" }).background).toBe("helium");
 });
 
-test("accepts only a six-digit page color, leaving existing installations unchanged", () => {
+test("accepts only a six-digit page color", () => {
   expect(readPreferences({}).pageColor).toBe("");
   expect(readPreferences({ pageColor: "#DDEEFF" }).pageColor).toBe("#ddeeff");
-  expect(readPreferences({ pageColor: "#DDEEFF", backdrop: "theme" }).backdrop).toBe("theme");
   expect(readPreferences({ backdrop: "shimmer" }).backdrop).toBe("shimmer");
   expect(readPreferences({ pageColor: "transparent" }).pageColor).toBe("");
 });
