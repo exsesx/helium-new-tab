@@ -140,6 +140,12 @@ body {
   --page-halo: #000a;
 }
 
+/* A mostly transparent photo sits on the theme's page color, so it keeps the theme's text. */
+:root[data-wallpaper]:not([data-photo-ink]) {
+  --page-ink: var(--text);
+  --page-halo: transparent;
+}
+
 :root:is([data-wallpaper], [data-color-ink])
   :is(.helium-logo, .clock-block, .day-period, #date, .pinned-title) {
   color: var(--page-ink);

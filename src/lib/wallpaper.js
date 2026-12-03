@@ -25,7 +25,13 @@ export function applyWallpaper(stored) {
 
   if (photo && !photo.inactive) {
     root.dataset.wallpaper = photo.id;
-    root.dataset.photoInk = photo.darkInk ? "dark" : "light";
+
+    if (typeof photo.darkInk === "boolean") {
+      root.dataset.photoInk = photo.darkInk ? "dark" : "light";
+    } else {
+      delete root.dataset.photoInk;
+    }
+
     root.style.backgroundImage = `url("${photo.preview}")`;
   } else {
     delete root.dataset.wallpaper;

@@ -180,18 +180,24 @@ test("chooses a local wallpaper, paints it without app.js, and removes it across
   });
 });
 
-test("a photo larger than the screen is stored at screen size", async ({ page }) => {
+test("a photo larger than the screen is stored losslessly, sharp, and transparent", async ({
+  page,
+}) => {
   await page.goto("/");
   const screenSide = await page.evaluate(
     () => Math.max(screen.width, screen.height) * devicePixelRatio,
   );
-  const largePhoto = await page.evaluate(async (width) => {
-    const canvas = new OffscreenCanvas(width, 40);
-    canvas.getContext("2d").fillRect(0, 0, width, 40);
+  // A portrait photo whose shorter side is twice the screen's longer side: opaque blue on the
+  // left, transparent on the right.
+  const largePhoto = await page.evaluate(async (side) => {
+    const canvas = new OffscreenCanvas(side * 2, side * 3);
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#3366cc";
+    context.fillRect(0, 0, side, side * 3);
     const blob = await canvas.convertToBlob({ type: "image/png" });
 
     return Array.from(new Uint8Array(await blob.arrayBuffer()));
-  }, screenSide * 2);
+  }, screenSide);
 
   await page.getByRole("button", { name: "Customize" }).click();
   await page.locator("#wallpaper").setInputFiles({
@@ -204,10 +210,58 @@ test("a photo larger than the screen is stored at screen size", async ({ page })
   const stored = await page.evaluate(async () => {
     const url = document.documentElement.style.backgroundImage.slice(5, -2);
     const bitmap = await createImageBitmap(await (await fetch(url)).blob());
+    const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d");
+    context.drawImage(bitmap, 0, 0);
+    const middle = Math.round(bitmap.height / 2);
 
-    return { width: bitmap.width, height: bitmap.height };
+    return {
+      width: bitmap.width,
+      height: bitmap.height,
+      opaque: Array.from(context.getImageData(bitmap.width / 4, middle, 1, 1).data),
+      transparent: context.getImageData((bitmap.width * 3) / 4, middle, 1, 1).data[3],
+    };
   });
-  expect(stored).toEqual({ width: screenSide, height: 20 });
+  expect(stored).toMatchObject({ width: screenSide, height: screenSide * 1.5, transparent: 0 });
+
+  // Resampling on the GPU may round a channel by one; compression adds nothing on top.
+  for (const [channel, expected] of [51, 102, 204, 255].entries()) {
+    expect(Math.abs(stored.opaque[channel] - expected)).toBeLessThanOrEqual(1);
+  }
+
+  // Half see-through, so black or white text depends on the appearance: keep the theme's.
+  await expect(page.locator("html")).not.toHaveAttribute("data-photo-ink");
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(39, 41, 41)");
+});
+
+test("an AVIF photo that fits the screen keeps its original bytes", async ({ page }) => {
+  // 16×16 #3366cc, lossless, from avifenc.
+  const avif = Buffer.from(
+    "AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUEAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAA" +
+      "AAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAIgAAAChpaW5mAAAAAAABAAAA" +
+      "GmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAEAAAABAAAAAQcGl4aQAA" +
+      "AAADCAgIAAAADGF2MUOBIAAAAAAAE2NvbHJuY2x4AAEAAgAAgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAKm1kYXQS" +
+      "AAoIOAz/2EBAgCQyFBAAAAAUub0fBgMGAnaoXQuqtn1w",
+    "base64",
+  );
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Customize" }).click();
+  await page.locator("#wallpaper").setInputFiles({
+    name: "photo.avif",
+    mimeType: "image/avif",
+    buffer: avif,
+  });
+  await expect(page.locator("html")).toHaveCSS("background-image", /blob:/);
+
+  const displayedBytes = await page.evaluate(async () => {
+    const url = document.documentElement.style.backgroundImage.slice(5, -2);
+
+    return Array.from(new Uint8Array(await (await fetch(url)).arrayBuffer()));
+  });
+  expect(Buffer.from(displayedBytes)).toEqual(avif);
+  await expect(page.locator("html")).toHaveAttribute("data-photo-ink", "light");
 });
 
 test("Shimmer keeps its static bands if WebGL is unavailable", async ({ page }) => {

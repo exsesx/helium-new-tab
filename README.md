@@ -29,8 +29,9 @@ Disable or remove Helium New Tab on the extensions page to restore your previous
   entrance when you pick Shimmer. With reduced motion, the bands stay still. The choice syncs.
   **Personal photo** shows a picture from this device only. It is kept when you switch to
   another background, and **Remove** deletes it.
-  A small preview paints first while the local image decodes. Still PNG, JPEG, and WebP
-  files retain their original resolution and quality.
+  A small preview paints first while the local image decodes. Still JPEG, PNG, WebP, and
+  AVIF files that fit the screen keep their original bytes; larger ones are scaled to the
+  screen without loss. Transparent parts show the page color of the current appearance.
 - Optional clock and date, with 12-hour or 24-hour time and optional seconds.
 - 37 interface languages, with localized dates and times.
 - Custom installed fonts for the interface, clock, date, and search field.

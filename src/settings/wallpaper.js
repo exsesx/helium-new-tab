@@ -1,20 +1,26 @@
 import { applyWallpaper, readWallpaper, useDarkInk, WALLPAPER_KEY } from "../lib/wallpaper.js";
 import { showWallpaperFile } from "../lib/wallpaper-file.js";
 
-function resize(bitmap, longestSide) {
-  const scale = Math.min(1, longestSide / Math.max(bitmap.width, bitmap.height));
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+// Transparent parts show the page color (index.html). Ink that suits both white and the
+// darkest --dark-bg, the blended #1e2020, also suits every page color between them.
+const LIGHT_BACKING = [255, 255, 255];
+const DARK_BACKING = [30, 32, 32];
+
+function scale(bitmap, ratio) {
   const canvas = new OffscreenCanvas(
-    Math.max(1, Math.round(bitmap.width * scale)),
-    Math.max(1, Math.round(bitmap.height * scale)),
+    Math.max(1, Math.round(bitmap.width * ratio)),
+    Math.max(1, Math.round(bitmap.height * ratio)),
   );
-  const context = canvas.getContext("2d", { alpha: false });
-  context.fillStyle = "#fff";
-  context.fillRect(0, 0, canvas.width, canvas.height);
+  const context = canvas.getContext("2d");
+  context.imageSmoothingQuality = "high";
   context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
 
   return canvas;
 }
 
+// Returns undefined when the ink depends on the appearance behind transparent parts, so the
+// page keeps the theme's own text colors.
 function photoUsesDarkInk(canvas) {
   const size = 16;
   const sample = new OffscreenCanvas(size, size).getContext("2d");
@@ -30,15 +36,23 @@ function photoUsesDarkInk(canvas) {
     size,
   );
   const pixels = sample.getImageData(0, 0, size, size).data;
+  const count = size * size;
   const sums = [0, 0, 0];
+  let coverage = 0;
 
   for (let i = 0; i < pixels.length; i += 4) {
-    sums[0] += pixels[i];
-    sums[1] += pixels[i + 1];
-    sums[2] += pixels[i + 2];
+    const alpha = pixels[i + 3] / 255;
+    sums[0] += pixels[i] * alpha;
+    sums[1] += pixels[i + 1] * alpha;
+    sums[2] += pixels[i + 2] * alpha;
+    coverage += alpha;
   }
 
-  return useDarkInk(sums.map((sum) => sum / (size * size)));
+  const onBacking = (backing) =>
+    useDarkInk(sums.map((sum, channel) => (sum + (count - coverage) * backing[channel]) / count));
+  const onLight = onBacking(LIGHT_BACKING);
+
+  return onLight === onBacking(DARK_BACKING) ? onLight : undefined;
 }
 
 function dataUrl(blob) {
@@ -81,7 +95,7 @@ async function freezeIfAnimated(file, bitmap) {
 }
 
 export async function saveWallpaper(file) {
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+  if (!PHOTO_TYPES.includes(file.type)) {
     throw new Error("Unsupported wallpaper format");
   }
 
@@ -89,15 +103,18 @@ export async function saveWallpaper(file) {
   const id = crypto.randomUUID();
 
   try {
-    const small = resize(bitmap, 512);
+    const small = scale(bitmap, Math.min(1, 512 / Math.max(bitmap.width, bitmap.height)));
     const darkInk = photoUsesDarkInk(small);
     const preview = await dataUrl(await small.convertToBlob({ type: "image/webp", quality: 0.68 }));
-    // Every new tab decodes this file, so a photo larger than the screen is scaled to it.
-    // Smaller photos keep their original bytes, color profile, and bit depth.
+    // Every new tab decodes this file, so pixels the screen cannot show cost memory for nothing.
+    // Scaling the shorter side to the screen's longer side keeps `cover` sharp in any
+    // orientation. PNG keeps the scaled copy lossless and transparent; WebP at quality 1 is not
+    // lossless in Chromium. Smaller photos keep their original bytes, profile, and bit depth.
     const screenSide = Math.round(Math.max(screen.width, screen.height) * devicePixelRatio);
+    const shorterSide = Math.min(bitmap.width, bitmap.height);
     const blob =
-      Math.max(bitmap.width, bitmap.height) > screenSide
-        ? await resize(bitmap, screenSide).convertToBlob({ type: "image/webp", quality: 0.9 })
+      shorterSide > screenSide
+        ? await scale(bitmap, screenSide / shorterSide).convertToBlob({ type: "image/png" })
         : await freezeIfAnimated(file, bitmap);
     const directory = await navigator.storage.getDirectory();
     const handle = await directory.getFileHandle(id, { create: true });
