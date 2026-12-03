@@ -66,6 +66,11 @@ export function createSettings({
   const wallpaperError = find("wallpaper-error");
   const pageColor = find("page-color");
 
+  function clearWallpaperError() {
+    delete wallpaperError.dataset.i18n;
+    wallpaperError.textContent = "";
+  }
+
   chooseWallpaper.addEventListener("click", () => wallpaper.click());
 
   pageColor.addEventListener("change", () => {
@@ -82,8 +87,7 @@ export function createSettings({
 
     chooseWallpaper.disabled = true;
     sync();
-    delete wallpaperError.dataset.i18n;
-    wallpaperError.textContent = "";
+    clearWallpaperError();
 
     try {
       await saveWallpaper(file);
@@ -99,8 +103,7 @@ export function createSettings({
   resetWallpaper.addEventListener("click", () => {
     try {
       clearWallpaper();
-      delete wallpaperError.dataset.i18n;
-      wallpaperError.textContent = "";
+      clearWallpaperError();
       photoChoice.focus();
     } catch {
       wallpaperError.dataset.i18n = "wallpaperError";
@@ -391,6 +394,8 @@ export function createSettings({
   for (const choice of choices) {
     choice.addEventListener("change", () => {
       if (choice.name === "backdrop") {
+        clearWallpaperError();
+
         const photo = getSavedWallpaper();
         const wantsPhoto = choice === photoChoice;
 
