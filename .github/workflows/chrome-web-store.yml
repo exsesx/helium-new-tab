@@ -11,6 +11,10 @@ on:
         description: "Submit for review and publish after approval"
         default: false
         type: boolean
+      status_only:
+        description: "Only report the item's store status; upload nothing"
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -73,3 +77,4 @@ jobs:
           CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
           CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
           CWS_PUBLISH: ${{ inputs.publish }}
+          CWS_STATUS_ONLY: ${{ inputs.status_only }}

@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
 import { generateKeyPairSync, verify } from "node:crypto";
 import { uploadToStore } from "../scripts/chrome-web-store.js";
 
@@ -125,6 +125,58 @@ test("failed uploads never publish and errors never expose response bodies", asy
 
     expect(mock.calls).toHaveLength(2);
   }
+});
+
+test("a refused store request reports Google's explanation", async () => {
+  const mock = fixture([
+    { access_token: "test-token" },
+    { uploadState: "SUCCEEDED" },
+    {
+      status: 400,
+      body: {
+        error: { code: 400, message: "Item is\n not publishable.", status: "FAILED_PRECONDITION" },
+      },
+    },
+  ]);
+
+  await expect(
+    uploadToStore({
+      archive: new Blob(["test"]),
+      env: { ...env, CWS_PUBLISH: "true" },
+      request: mock.request,
+    }),
+  ).rejects.toThrow("Chrome Web Store request failed: HTTP 400: Item is not publishable.");
+});
+
+test("status-only reports the item without its public key and uploads nothing", async () => {
+  const mock = fixture([
+    { access_token: "test-token" },
+    {
+      itemId: "test-item",
+      publicKey: "private-public-key",
+      lastAsyncUploadState: "SUCCEEDED",
+      submittedItemRevisionStatus: { state: "PENDING_REVIEW" },
+    },
+  ]);
+  const log = spyOn(console, "log").mockImplementation(() => {});
+  let output;
+
+  try {
+    await uploadToStore({
+      archive: new Blob(["test"]),
+      env: { ...env, CWS_STATUS_ONLY: "true", CWS_PUBLISH: "true" },
+      request: mock.request,
+    });
+    output = log.mock.calls.flat().join("");
+  } finally {
+    log.mockRestore();
+  }
+
+  expect(mock.calls.slice(1).map((call) => [call.url.split(":").at(-1), call.method])).toEqual([
+    ["fetchStatus", "GET"],
+  ]);
+  expect(output).toContain("PENDING_REVIEW");
+  expect(output).not.toContain("private-public-key");
 });
 
 test("missing store credentials fail before making requests", async () => {
