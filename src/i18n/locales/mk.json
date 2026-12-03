@@ -63,5 +63,17 @@
   "siteNameFor": "Име за {site}",
   "moveSiteUp": "Премести го {site} нагоре",
   "moveSiteDown": "Премести го {site} надолу",
-  "removeSite": "Отстрани го {site}"
+  "removeSite": "Отстрани го {site}",
+  "wallpaper": "Лична фотографија",
+  "wallpaperError": "Сликата не може да се зачува. Обидете се со друга слика.",
+  "pageColor": "Боја на заднината",
+  "pageBackground": "Заднина",
+  "themeBackground": "Тема",
+  "solidColor": "Еднобојна заднина",
+  "replacePhoto": "Замени…",
+  "removePhoto": "Отстрани",
+  "photoLocal": "Само на овој уред. Фотографијата ја покрива избраната заднина.",
+  "clockAndDate": "Часовник и датум",
+  "searchShortcuts": "Пребарување и кратенки",
+  "fonts": "Фонтови"
 }

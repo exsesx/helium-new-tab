@@ -41,6 +41,21 @@ test("device-only keys stay local when merging synced preferences", () => {
   expect(mergeSynced("bad", {})).toBeUndefined();
 });
 
+test("a copy from a version without backgrounds keeps this device's background", () => {
+  const local = { theme: "light", backdrop: "solid", pageColor: "#dbe4ff" };
+
+  expect(mergeSynced({ theme: "dark" }, local)).toMatchObject({
+    theme: "dark",
+    backdrop: "solid",
+    pageColor: "#dbe4ff",
+  });
+
+  expect(mergeSynced({ theme: "dark", backdrop: "theme", pageColor: "" }, local)).toMatchObject({
+    backdrop: "theme",
+    pageColor: "",
+  });
+});
+
 test("writes are debounced and omit device-only keys", async () => {
   const { data } = fakeStorage();
   const preferences = { theme: "light", showServiceIcons: true };

@@ -1,4 +1,8 @@
-:root {
+:root,
+:root[data-color-ink="dark"]:not([data-wallpaper]) #search-form {
+  --shimmer-base: #f4f7ff;
+  --solid-default: #dbe4ff;
+  --shimmer-band: #acbbff;
   --text: #292b2b;
   --secondary: #555858;
   --muted: #666969;
@@ -23,6 +27,9 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    --shimmer-base: #151932;
+    --solid-default: #242c48;
+    --shimmer-band: #2d3c7f;
     --text: #e3e5e5;
     --secondary: #c3c6c6;
     --muted: #acb0b0;
@@ -42,7 +49,11 @@
   }
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+:root[data-color-ink="light"]:not([data-wallpaper]) #search-form {
+  --shimmer-base: #151932;
+  --solid-default: #242c48;
+  --shimmer-band: #2d3c7f;
   --text: #e3e5e5;
   --secondary: #c3c6c6;
   --muted: #acb0b0;
@@ -73,6 +84,99 @@ body {
   display: grid;
   grid-template-rows: 1fr auto;
   font-size: 14px;
+}
+
+:root:is([data-wallpaper], [data-color-ink]) body {
+  background: transparent;
+}
+
+@media (forced-colors: none) {
+  :root[data-backdrop="shimmer"]:not([data-wallpaper]) {
+    background-color: var(--shimmer-base);
+  }
+
+  :root[data-backdrop="shimmer"]:not([data-wallpaper]) body {
+    isolation: isolate;
+    background: var(--shimmer-base);
+  }
+
+  :root[data-backdrop="shimmer"]:not([data-wallpaper]) body::before {
+    content: "";
+    position: fixed;
+    inset: -6% 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(126deg, transparent 10%, var(--shimmer-band) 51%, transparent 92%) 0
+      0 / clamp(76px, 8vw, 116px) 100% repeat-x;
+    --shimmer-mask: linear-gradient(125deg, #000b 8%, #0005 32%, #000 68%, #0007);
+    -webkit-mask-image: var(--shimmer-mask);
+    mask-image: var(--shimmer-mask);
+  }
+
+  :root[data-backdrop="shimmer"]:not([data-wallpaper])
+    :is(.day-period, #date, .pinned-title, footer, .settings-button) {
+    color: var(--text);
+  }
+}
+
+#shimmer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+:root[data-color-ink="dark"]:not([data-wallpaper]),
+:root[data-photo-ink="dark"] {
+  --page-ink: #000;
+  --page-halo: #ffffffb3;
+}
+
+:root[data-color-ink="light"]:not([data-wallpaper]),
+:root[data-photo-ink="light"] {
+  --page-ink: #fff;
+  --page-halo: #000a;
+}
+
+/* A mostly transparent photo sits on the theme's page color, so it keeps the theme's text. */
+:root[data-wallpaper]:not([data-photo-ink]) {
+  --page-ink: var(--text);
+  --page-halo: transparent;
+}
+
+:root:is([data-wallpaper], [data-color-ink])
+  :is(.helium-logo, .clock-block, .day-period, #date, .pinned-title) {
+  color: var(--page-ink);
+}
+
+:root[data-wallpaper] :is(.clock-block, .pinned-title) {
+  text-shadow:
+    0 1px 3px var(--page-halo),
+    0 0 10px var(--page-halo);
+}
+
+:root[data-wallpaper] .helium-logo {
+  filter: drop-shadow(0 1px 3px var(--page-halo));
+}
+
+:root[data-wallpaper] :is(.settings-button, .keyboard-hint) {
+  background: var(--surface);
+  border-radius: 9px;
+}
+
+:root[data-wallpaper] .keyboard-hint {
+  padding: 5px 8px;
+}
+
+:root[data-color-ink]:not([data-wallpaper]) footer {
+  --muted: var(--page-ink);
+  --accent: var(--page-ink);
+  --bg: var(--page-color);
+  --border: currentColor;
+  --tint: var(--page-ink);
+  --text: var(--page-color);
 }
 
 button,
@@ -185,7 +289,8 @@ h1 {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 5px 5px 5px 14px;
+  padding: 5px;
+  padding-inline: 18px 6px;
   border: 2px solid transparent;
   /* Scale Helium’s 8px radius on a 28px omnibox to our 54px search field. */
   border-radius: 16px;
@@ -196,6 +301,26 @@ h1 {
 #search-form:focus-within {
   border-color: var(--search-focus-ring);
   background: var(--search-focus-bg);
+}
+
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+  #search-form {
+    padding-inline: 19px 7px;
+    border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
+  }
+
+  #search-form:focus-within {
+    border-color: var(--search-focus-ring);
+    box-shadow: inset 0 0 0 1px var(--search-focus-ring);
+  }
+
+  :root[data-backdrop="shimmer"]:not([data-wallpaper]) #search-form {
+    background: color-mix(in srgb, var(--search-bg) 82%, var(--shimmer-band));
+  }
+
+  :root[data-backdrop="shimmer"]:not([data-wallpaper]) #search-form:focus-within {
+    background: color-mix(in srgb, var(--search-focus-bg) 82%, var(--shimmer-band));
+  }
 }
 
 .search-icon {
@@ -368,7 +493,7 @@ h1 {
 }
 
 .pinned-site:focus-visible .site-icon {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--page-ink, var(--accent));
   outline-offset: 2px;
 }
 
@@ -517,230 +642,6 @@ kbd {
   fill: var(--bg);
 }
 
-dialog {
-  position: fixed;
-  inset: 12px 12px 12px auto;
-  margin: 0;
-  width: min(420px, calc(100% - 24px));
-  height: calc(100dvh - 24px);
-  max-width: calc(100% - 24px);
-  max-height: calc(100dvh - 24px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 28px;
-  background: var(--panel);
-  color: var(--text);
-  border: 1px solid var(--border);
-  outline: none;
-  border-radius: 18px;
-  box-shadow: -12px 0 60px #0002;
-  transform: translateX(100%);
-  opacity: 0;
-  /* Closing slides out on the same sheet curve, a little quicker than opening. The fade
-     trails the slide, so the panel is seen leaving instead of vanishing on the spot. */
-  transition:
-    transform 220ms cubic-bezier(0.32, 0.72, 0, 1),
-    opacity 220ms ease,
-    display 220ms allow-discrete,
-    overlay 220ms allow-discrete;
-}
-
-/* Opening settles in like a sheet, a little slower than it leaves. */
-dialog[open] {
-  transform: translateX(0);
-  opacity: 1;
-  transition:
-    transform 240ms cubic-bezier(0.32, 0.72, 0, 1),
-    opacity 240ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-dialog::backdrop {
-  background: #00000030;
-  opacity: 0;
-  transition:
-    opacity 220ms ease,
-    display 220ms allow-discrete,
-    overlay 220ms allow-discrete;
-}
-
-dialog[open]::backdrop {
-  opacity: 1;
-  transition: opacity 240ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-@starting-style {
-  dialog[open] {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-
-  dialog[open]::backdrop {
-    opacity: 0;
-  }
-}
-
-.dialog-heading {
-  margin-bottom: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-h2 {
-  margin: 0;
-  font-size: 16px;
-  letter-spacing: -0.035em;
-  font-weight: 550;
-}
-
-.close-button {
-  display: grid;
-  place-items: center;
-  background: transparent;
-  color: var(--secondary);
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border-radius: 8px;
-}
-
-.close-button:hover {
-  background: var(--tint);
-}
-
-.close-button svg {
-  width: 18px;
-  height: 18px;
-}
-
-/* Says when a change is saved on this device but sync has not taken it. */
-.sync-status {
-  margin: -4px 0 14px;
-  color: var(--error);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.sync-status:empty {
-  display: none;
-}
-
-.privacy-note {
-  margin-bottom: 0;
-  padding-top: 19px;
-  border-top: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.setting {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 52px;
-  border-top: 1px solid var(--border);
-  font-size: 14px;
-}
-
-/* Help that belongs to the setting row directly above it. */
-.setting-help {
-  margin: -6px 0 20px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-/* Fast clicks on a row toggle it; they should not also select its text. */
-.setting > label {
-  user-select: none;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  padding-block: 8px;
-}
-
-.select-control {
-  max-width: 60%;
-  flex-shrink: 0;
-  position: relative;
-  min-width: 0;
-}
-
-.select-control::after {
-  content: "";
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  border: solid var(--secondary);
-  border-width: 0 1.5px 1.5px 0;
-  transform: translateY(-75%) rotate(45deg);
-  pointer-events: none;
-}
-
-select {
-  text-overflow: ellipsis;
-  appearance: none;
-  display: block;
-  width: 100%;
-  color: var(--text);
-  background: var(--tint);
-  border: 0;
-  border-radius: 8px;
-  padding: 9px 34px 9px 10px;
-  max-width: 175px;
-}
-
-input[type="checkbox"] {
-  appearance: none;
-  width: 34px;
-  height: 21px;
-  border-radius: 14px;
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--toggle-off);
-  cursor: pointer;
-  position: relative;
-  flex-shrink: 0;
-}
-
-input[type="checkbox"]:before {
-  content: "";
-  position: absolute;
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background: var(--toggle-off);
-  top: 3px;
-  left: 3px;
-  transition:
-    transform 150ms cubic-bezier(0.23, 1, 0.32, 1),
-    background-color 0.15s;
-}
-
-.setting:has(:disabled) > label,
-.custom-font:has(:disabled) {
-  opacity: 0.5;
-}
-
-select:disabled,
-input:disabled {
-  cursor: default;
-  opacity: 0.5;
-}
-
-input[type="checkbox"]:checked {
-  background: var(--accent);
-  box-shadow: none;
-}
-
-input[type="checkbox"]:checked:before {
-  background: var(--toggle-thumb);
-  transform: translateX(13px);
-}
-
 .toast {
   position: fixed;
   bottom: 70px;
@@ -784,19 +685,6 @@ input[type="checkbox"]:checked:before {
 
   #search-form {
     gap: 8px;
-    padding-left: 12px;
-  }
-
-  dialog {
-    padding: 16px;
-  }
-
-  .setting {
-    gap: 10px;
-  }
-
-  select {
-    max-width: 160px;
   }
 
   .pinned-site {
@@ -830,161 +718,9 @@ input[type="checkbox"]:checked:before {
     visibility: hidden;
   }
 
-  .settings-button,
-  .close-button,
-  .icon-button {
+  .settings-button {
     min-height: 44px;
     min-width: 44px;
-  }
-
-  select {
-    min-height: 44px;
-  }
-
-  .custom-font input,
-  .site-field input,
-  .site-name {
-    font-size: 16px;
-    min-height: 44px;
-  }
-}
-
-/* Reduced motion keeps fades and color changes, but nothing slides, scales, or turns. */
-@media (prefers-reduced-motion: reduce) {
-  dialog {
-    transform: none !important;
-  }
-
-  input[type="checkbox"]::before {
-    transition: background-color 0.15s !important;
-  }
-
-  .font-overrides summary::before {
-    transition: none !important;
-  }
-
-  /* Separate, so browsers without ::details-content keep the rules above. */
-  .font-overrides::details-content {
-    transition: none !important;
-  }
-}
-
-.font-settings {
-  margin: 16px 0 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
-/* The caption labels the rows below it, so the section's separator above it is its only line.
-   The first row's control sits about 8px under the caption. */
-.font-settings legend {
-  font-size: 12px;
-  color: var(--muted);
-  padding: 0;
-}
-
-.font-settings legend + .setting {
-  border-top: 0;
-}
-
-.font-note {
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--muted);
-  margin: 8px 0 0;
-}
-
-.custom-font {
-  padding: 2px 0 14px;
-}
-
-.custom-font label,
-.site-field label {
-  display: block;
-  color: var(--muted);
-  font-size: 12px;
-  margin-bottom: 6px;
-}
-
-.custom-font input,
-.site-field input {
-  width: 100%;
-  min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 9px 10px;
-  color: var(--text);
-  background: var(--surface);
-}
-
-.font-overrides {
-  margin-top: 24px;
-  interpolate-size: allow-keywords;
-}
-
-.font-overrides summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  font-size: 13px;
-  color: var(--secondary);
-  padding-block: 12px;
-}
-
-/* The select arrow's chevron, pointing right when closed and down when open. */
-.font-overrides summary::before {
-  content: "";
-  flex-shrink: 0;
-  width: 6px;
-  height: 6px;
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
-  transform: translateY(0) rotate(-45deg);
-  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-/* Lift the rotated corner back to the text's center, as the select arrows do. */
-.font-overrides[open] summary::before {
-  transform: translateY(-25%) rotate(45deg);
-}
-
-/* Older browsers without ::details-content open the section at once. */
-.font-overrides::details-content {
-  block-size: 0;
-  overflow: clip;
-  /* Leave room for the focus rings of full-width fields. */
-  margin-inline: -4px;
-  padding-inline: 4px;
-  transition:
-    block-size 200ms cubic-bezier(0.23, 1, 0.32, 1),
-    content-visibility 200ms allow-discrete;
-}
-
-.font-overrides[open]::details-content {
-  block-size: auto;
-}
-
-@media (max-width: 520px) {
-  dialog {
-    inset: auto 12px max(12px, env(safe-area-inset-bottom));
-    width: calc(100% - 24px);
-    height: auto;
-    max-height: min(88dvh, calc(100dvh - 24px - env(safe-area-inset-bottom)));
-    padding: 22px;
-    border-radius: 18px;
-    transform: translateY(100%);
-  }
-
-  dialog[open] {
-    transform: translateY(0);
-  }
-
-  @starting-style {
-    dialog[open] {
-      transform: translateY(100%);
-    }
   }
 }
 
@@ -1003,152 +739,63 @@ input[type="checkbox"]:checked:before {
   display: none;
 }
 
-/* The switch is an ordinary row; its list and add form follow as one group, and a single
-   separator closes the section. */
-.pinned-settings {
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--border);
+/* Helium Prism's Shimmer settings, read by its renderer from the canvas. */
+#shimmer {
+  --shimmer-alpha: 0.35;
+  --shimmer-grain-alpha: 0.15;
+  --shimmer-grain-luminance: 220;
+  --shimmer-grain-contrast: 34;
+  --shimmer-grain-saturation: 8;
+  --shimmer-intro-alpha: 0.6;
+  --shimmer-speed-up-shine-boost: 0.3;
+  --shimmer-highlight: var(--shimmer-band);
+  --shimmer-start: var(--shimmer-base);
+  image-rendering: pixelated;
 }
 
-.pinned-settings .setting-help {
-  margin-bottom: 12px;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #shimmer {
+    --shimmer-alpha: 0.7;
+    --shimmer-grain-luminance: 144;
+    --shimmer-grain-contrast: 64;
+    --shimmer-grain-saturation: 32;
+    --shimmer-intro-alpha: 1;
+    --shimmer-speed-up-shine-boost: 0.15;
+  }
 }
 
-.section-help {
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
+:root[data-theme="dark"] #shimmer {
+  --shimmer-alpha: 0.7;
+  --shimmer-grain-luminance: 144;
+  --shimmer-grain-contrast: 64;
+  --shimmer-grain-saturation: 32;
+  --shimmer-intro-alpha: 1;
+  --shimmer-speed-up-shine-boost: 0.15;
 }
 
-.pinned-site-controls {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
+:root[data-backdrop="shimmer"]:not([data-wallpaper]):is([data-shimmer-intro], :has(#shimmer)) body {
+  background: #fbfcff;
 }
 
-/* While pinned sites are off, the group dims as one. Controls that are disabled on their own,
-   such as the first site's move-up button, keep their usual dimming inside it. */
-.pinned-site-controls:disabled {
-  opacity: 0.5;
+@media (prefers-color-scheme: dark) {
+  :root[data-backdrop="shimmer"]:not([data-theme="light"], [data-wallpaper]):is(
+      [data-shimmer-intro],
+      :has(#shimmer)
+    )
+    body {
+    background: #0e1123;
+  }
 }
 
-.pinned-site-controls:disabled :disabled:not([disabled]) {
-  opacity: 1;
+:root[data-theme="dark"][data-backdrop="shimmer"]:not([data-wallpaper]):is(
+    [data-shimmer-intro],
+    :has(#shimmer)
+  )
+  body {
+  background: #0e1123;
 }
 
-.pinned-site-list {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pinned-site-list:empty {
-  display: none;
-}
-
-/* Rows sit on the same surface and radius as the selects. */
-.pinned-site-item {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  padding-inline-start: 8px;
-  border-radius: 8px;
-  background: var(--tint);
-}
-
-.pinned-site-item .site-icon {
-  width: 28px;
-  height: 28px;
-  margin-inline-end: 4px;
-  border-radius: 8px;
-  font-size: 13px;
-}
-
-.pinned-site-item .site-favicon {
-  width: 18px;
-  height: 18px;
-}
-
-.site-name {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  padding: 7px 8px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  color: var(--text);
-  background: transparent;
-  text-overflow: ellipsis;
-}
-
-.site-name:hover,
-.site-name:focus {
-  border-color: var(--border);
-  background: var(--surface);
-}
-
-.icon-button {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--secondary);
-}
-
-.icon-button:hover:not(:disabled) {
-  background: var(--border);
-}
-
-.icon-button svg {
-  width: 18px;
-  height: 18px;
-}
-
-.pinned-site-form {
-  display: grid;
-  gap: 8px;
-}
-
-.field-error {
-  margin: 6px 0 0;
-  color: var(--error);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.field-error:empty {
-  display: none;
-}
-
-.add-site-button {
-  justify-self: start;
-  padding: 9px 14px;
-  border-radius: 8px;
-  background: var(--tint);
-  color: var(--text);
-}
-
-.add-site-button:hover:not(:disabled) {
-  background: var(--border);
-}
-
-.icon-button:disabled,
-.add-site-button:disabled {
-  cursor: default;
-  opacity: 0.5;
-}
-
-.pinned-site-form .section-help {
-  margin: 0;
+:root[data-backdrop="shimmer"]:not([data-wallpaper]):is([data-shimmer-intro], :has(#shimmer))
+  body::before {
+  content: none;
 }

@@ -63,5 +63,17 @@
   "siteNameFor": "Name für {site}",
   "moveSiteUp": "{site} nach oben verschieben",
   "moveSiteDown": "{site} nach unten verschieben",
-  "removeSite": "{site} entfernen"
+  "removeSite": "{site} entfernen",
+  "wallpaper": "Eigenes Foto",
+  "wallpaperError": "Das Bild konnte nicht gespeichert werden. Versuche ein anderes Bild.",
+  "pageColor": "Hintergrundfarbe",
+  "pageBackground": "Hintergrund",
+  "themeBackground": "Design",
+  "solidColor": "Einfarbig",
+  "replacePhoto": "Ersetzen…",
+  "removePhoto": "Entfernen",
+  "photoLocal": "Nur auf diesem Gerät. Das Foto verdeckt den gewählten Hintergrund.",
+  "clockAndDate": "Uhr und Datum",
+  "searchShortcuts": "Suche und Verknüpfungen",
+  "fonts": "Schriftarten"
 }

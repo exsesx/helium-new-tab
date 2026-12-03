@@ -63,5 +63,17 @@
   "siteNameFor": "{site} 的名称",
   "moveSiteUp": "上移 {site}",
   "moveSiteDown": "下移 {site}",
-  "removeSite": "移除 {site}"
+  "removeSite": "移除 {site}",
+  "wallpaper": "个人照片",
+  "wallpaperError": "无法保存此图片。请尝试其他图片。",
+  "pageColor": "背景颜色",
+  "pageBackground": "背景",
+  "themeBackground": "主题",
+  "solidColor": "纯色",
+  "replacePhoto": "替换…",
+  "removePhoto": "移除",
+  "photoLocal": "仅保存在此设备上。照片会覆盖所选背景。",
+  "clockAndDate": "时钟和日期",
+  "searchShortcuts": "搜索和快捷方式",
+  "fonts": "字体"
 }

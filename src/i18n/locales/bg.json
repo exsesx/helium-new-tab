@@ -63,5 +63,17 @@
   "siteNameFor": "Име за {site}",
   "moveSiteUp": "Преместване на {site} нагоре",
   "moveSiteDown": "Преместване на {site} надолу",
-  "removeSite": "Премахване на {site}"
+  "removeSite": "Премахване на {site}",
+  "wallpaper": "Лична снимка",
+  "wallpaperError": "Изображението не бе запазено. Опитайте с друга снимка.",
+  "pageColor": "Цвят на фона",
+  "pageBackground": "Фон",
+  "themeBackground": "Тема",
+  "solidColor": "Плътен цвят",
+  "replacePhoto": "Замяна…",
+  "removePhoto": "Премахване",
+  "photoLocal": "Само на това устройство. Снимката покрива избрания фон.",
+  "clockAndDate": "Час и дата",
+  "searchShortcuts": "Търсене и преки пътища",
+  "fonts": "Шрифтове"
 }

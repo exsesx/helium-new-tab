@@ -63,5 +63,17 @@
   "siteNameFor": "Isem għal {site}",
   "moveSiteUp": "Ċaqlaq {site} ’il fuq",
   "moveSiteDown": "Ċaqlaq {site} ’l isfel",
-  "removeSite": "Neħħi {site}"
+  "removeSite": "Neħħi {site}",
+  "wallpaper": "Ritratt personali",
+  "wallpaperError": "L-immaġni ma setgħetx tiġi ssejvjata. Ipprova immaġni oħra.",
+  "pageColor": "Kulur tal-isfond",
+  "pageBackground": "Sfond",
+  "themeBackground": "Tema",
+  "solidColor": "Kulur wieħed",
+  "replacePhoto": "Ibdel…",
+  "removePhoto": "Neħħi",
+  "photoLocal": "Fuq dan l-apparat biss. Ir-ritratt jgħatti l-isfond magħżul.",
+  "clockAndDate": "Arloġġ u data",
+  "searchShortcuts": "Tiftix u shortcuts",
+  "fonts": "Fonts"
 }

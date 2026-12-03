@@ -89,7 +89,14 @@ test("pinned sites are off unless turned on", () => {
 });
 
 test("keeps a valid dark background style", () => {
-  expect(readPreferences(null).background).toBe("blend");
-  expect(readPreferences({ background: "helium" }).background).toBe("helium");
-  expect(readPreferences({ background: "separate" }).background).toBe("blend");
+  expect(readPreferences(null).background).toBe("helium");
+  expect(readPreferences({ background: "blend" }).background).toBe("blend");
+  expect(readPreferences({ background: "separate" }).background).toBe("helium");
+});
+
+test("accepts only a six-digit page color", () => {
+  expect(readPreferences({}).pageColor).toBe("");
+  expect(readPreferences({ pageColor: "#DDEEFF" }).pageColor).toBe("#ddeeff");
+  expect(readPreferences({ backdrop: "shimmer" }).backdrop).toBe("shimmer");
+  expect(readPreferences({ pageColor: "transparent" }).pageColor).toBe("");
 });

@@ -63,5 +63,17 @@
   "siteNameFor": "Ainm do {site}",
   "moveSiteUp": "Bog {site} suas",
   "moveSiteDown": "Bog {site} síos",
-  "removeSite": "Bain {site}"
+  "removeSite": "Bain {site}",
+  "wallpaper": "Grianghraf pearsanta",
+  "wallpaperError": "Níorbh fhéidir an íomhá a shábháil. Bain triail as íomhá eile.",
+  "pageColor": "Dath an chúlra",
+  "pageBackground": "Cúlra",
+  "themeBackground": "Téama",
+  "solidColor": "Dath aonair",
+  "replacePhoto": "Athraigh…",
+  "removePhoto": "Bain",
+  "photoLocal": "Ar an ngléas seo amháin. Clúdaíonn an grianghraf an cúlra roghnaithe.",
+  "clockAndDate": "Clog agus dáta",
+  "searchShortcuts": "Cuardach agus aicearraí",
+  "fonts": "Clónna"
 }

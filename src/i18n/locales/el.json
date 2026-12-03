@@ -63,5 +63,17 @@
   "siteNameFor": "Όνομα για {site}",
   "moveSiteUp": "Μετακίνηση του {site} πάνω",
   "moveSiteDown": "Μετακίνηση του {site} κάτω",
-  "removeSite": "Αφαίρεση του {site}"
+  "removeSite": "Αφαίρεση του {site}",
+  "wallpaper": "Προσωπική φωτογραφία",
+  "wallpaperError": "Η εικόνα δεν αποθηκεύτηκε. Δοκιμάστε μια άλλη εικόνα.",
+  "pageColor": "Χρώμα φόντου",
+  "pageBackground": "Φόντο",
+  "themeBackground": "Θέμα",
+  "solidColor": "Συμπαγές χρώμα",
+  "replacePhoto": "Αντικατάσταση…",
+  "removePhoto": "Αφαίρεση",
+  "photoLocal": "Μόνο σε αυτή τη συσκευή. Η φωτογραφία καλύπτει το επιλεγμένο φόντο.",
+  "clockAndDate": "Ρολόι και ημερομηνία",
+  "searchShortcuts": "Αναζήτηση και συντομεύσεις",
+  "fonts": "Γραμματοσειρές"
 }

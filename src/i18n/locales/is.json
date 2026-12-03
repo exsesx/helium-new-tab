@@ -63,5 +63,17 @@
   "siteNameFor": "Heiti fyrir {site}",
   "moveSiteUp": "Færa {site} upp",
   "moveSiteDown": "Færa {site} niður",
-  "removeSite": "Fjarlægja {site}"
+  "removeSite": "Fjarlægja {site}",
+  "wallpaper": "Eigin mynd",
+  "wallpaperError": "Ekki tókst að vista myndina. Prófaðu aðra mynd.",
+  "pageColor": "Bakgrunnslitur",
+  "pageBackground": "Bakgrunnur",
+  "themeBackground": "Þema",
+  "solidColor": "Heillitur",
+  "replacePhoto": "Skipta út…",
+  "removePhoto": "Fjarlægja",
+  "photoLocal": "Aðeins á þessu tæki. Myndin hylur valinn bakgrunn.",
+  "clockAndDate": "Klukka og dagsetning",
+  "searchShortcuts": "Leit og flýtileiðir",
+  "fonts": "Leturgerðir"
 }

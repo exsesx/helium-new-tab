@@ -63,5 +63,17 @@
   "siteNameFor": "Namn för {site}",
   "moveSiteUp": "Flytta upp {site}",
   "moveSiteDown": "Flytta ned {site}",
-  "removeSite": "Ta bort {site}"
+  "removeSite": "Ta bort {site}",
+  "wallpaper": "Eget foto",
+  "wallpaperError": "Bilden kunde inte sparas. Prova en annan bild.",
+  "pageColor": "Bakgrundsfärg",
+  "pageBackground": "Bakgrund",
+  "themeBackground": "Tema",
+  "solidColor": "Enfärgad",
+  "replacePhoto": "Ersätt…",
+  "removePhoto": "Ta bort",
+  "photoLocal": "Endast på den här enheten. Fotot täcker den valda bakgrunden.",
+  "clockAndDate": "Klocka och datum",
+  "searchShortcuts": "Sökning och genvägar",
+  "fonts": "Teckensnitt"
 }

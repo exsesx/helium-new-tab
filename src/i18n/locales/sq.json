@@ -63,5 +63,17 @@
   "siteNameFor": "Emri për {site}",
   "moveSiteUp": "Zhvendos {site} lart",
   "moveSiteDown": "Zhvendos {site} poshtë",
-  "removeSite": "Hiq {site}"
+  "removeSite": "Hiq {site}",
+  "wallpaper": "Foto personale",
+  "wallpaperError": "Imazhi nuk u ruajt. Provoni një imazh tjetër.",
+  "pageColor": "Ngjyra e sfondit",
+  "pageBackground": "Sfondi",
+  "themeBackground": "Tema",
+  "solidColor": "Ngjyrë e njëtrajtshme",
+  "replacePhoto": "Zëvendëso…",
+  "removePhoto": "Hiq",
+  "photoLocal": "Vetëm në këtë pajisje. Fotoja mbulon sfondin e zgjedhur.",
+  "clockAndDate": "Ora dhe data",
+  "searchShortcuts": "Kërkimi dhe shkurtoret",
+  "fonts": "Fontet"
 }

@@ -63,5 +63,17 @@
   "siteNameFor": "Nume pentru {site}",
   "moveSiteUp": "Mută {site} mai sus",
   "moveSiteDown": "Mută {site} mai jos",
-  "removeSite": "Elimină {site}"
+  "removeSite": "Elimină {site}",
+  "wallpaper": "Fotografie personală",
+  "wallpaperError": "Imaginea nu a putut fi salvată. Încearcă altă imagine.",
+  "pageColor": "Culoare de fundal",
+  "pageBackground": "Fundal",
+  "themeBackground": "Temă",
+  "solidColor": "Culoare uniformă",
+  "replacePhoto": "Înlocuiește…",
+  "removePhoto": "Elimină",
+  "photoLocal": "Doar pe acest dispozitiv. Fotografia acoperă fundalul ales.",
+  "clockAndDate": "Ceas și dată",
+  "searchShortcuts": "Căutare și comenzi rapide",
+  "fonts": "Fonturi"
 }

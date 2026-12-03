@@ -63,5 +63,17 @@
   "siteNameFor": "Naam voor {site}",
   "moveSiteUp": "{site} omhoog verplaatsen",
   "moveSiteDown": "{site} omlaag verplaatsen",
-  "removeSite": "{site} verwijderen"
+  "removeSite": "{site} verwijderen",
+  "wallpaper": "Eigen foto",
+  "wallpaperError": "De afbeelding kon niet worden opgeslagen. Probeer een andere afbeelding.",
+  "pageColor": "Achtergrondkleur",
+  "pageBackground": "Achtergrond",
+  "themeBackground": "Thema",
+  "solidColor": "Effen kleur",
+  "replacePhoto": "Vervangen…",
+  "removePhoto": "Verwijderen",
+  "photoLocal": "Alleen op dit apparaat. De foto bedekt de gekozen achtergrond.",
+  "clockAndDate": "Klok en datum",
+  "searchShortcuts": "Zoeken en snelkoppelingen",
+  "fonts": "Lettertypen"
 }

@@ -63,5 +63,17 @@
   "siteNameFor": "{site} neve",
   "moveSiteUp": "{site} mozgatása feljebb",
   "moveSiteDown": "{site} mozgatása lejjebb",
-  "removeSite": "{site} eltávolítása"
+  "removeSite": "{site} eltávolítása",
+  "wallpaper": "Saját fénykép",
+  "wallpaperError": "Nem sikerült menteni a képet. Próbáljon másik képet.",
+  "pageColor": "Háttérszín",
+  "pageBackground": "Háttér",
+  "themeBackground": "Téma",
+  "solidColor": "Egyszínű",
+  "replacePhoto": "Csere…",
+  "removePhoto": "Eltávolítás",
+  "photoLocal": "Csak ezen az eszközön. A fénykép eltakarja a választott hátteret.",
+  "clockAndDate": "Óra és dátum",
+  "searchShortcuts": "Keresés és parancsikonok",
+  "fonts": "Betűtípusok"
 }

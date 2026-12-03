@@ -63,5 +63,17 @@
   "siteNameFor": "Navn på {site}",
   "moveSiteUp": "Flytt {site} opp",
   "moveSiteDown": "Flytt {site} ned",
-  "removeSite": "Fjern {site}"
+  "removeSite": "Fjern {site}",
+  "wallpaper": "Eget bilde",
+  "wallpaperError": "Kunne ikke lagre bildet. Prøv et annet bilde.",
+  "pageColor": "Bakgrunnsfarge",
+  "pageBackground": "Bakgrunn",
+  "themeBackground": "Tema",
+  "solidColor": "Ensfarget",
+  "replacePhoto": "Bytt ut…",
+  "removePhoto": "Fjern",
+  "photoLocal": "Bare på denne enheten. Bildet dekker den valgte bakgrunnen.",
+  "clockAndDate": "Klokke og dato",
+  "searchShortcuts": "Søk og snarveier",
+  "fonts": "Skrifter"
 }

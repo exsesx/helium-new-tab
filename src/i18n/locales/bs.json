@@ -63,5 +63,17 @@
   "siteNameFor": "Naziv za {site}",
   "moveSiteUp": "Pomjeri {site} gore",
   "moveSiteDown": "Pomjeri {site} dolje",
-  "removeSite": "Ukloni {site}"
+  "removeSite": "Ukloni {site}",
+  "wallpaper": "Lična fotografija",
+  "wallpaperError": "Slika nije sačuvana. Pokušajte s drugom slikom.",
+  "pageColor": "Boja pozadine",
+  "pageBackground": "Pozadina",
+  "themeBackground": "Tema",
+  "solidColor": "Jednobojna pozadina",
+  "replacePhoto": "Zamijeni…",
+  "removePhoto": "Ukloni",
+  "photoLocal": "Samo na ovom uređaju. Fotografija prekriva odabranu pozadinu.",
+  "clockAndDate": "Sat i datum",
+  "searchShortcuts": "Pretraga i prečice",
+  "fonts": "Fontovi"
 }

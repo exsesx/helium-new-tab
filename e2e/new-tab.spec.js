@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
 const PREFERENCES_KEY = "helium-tab";
 
@@ -103,10 +104,10 @@ test("loads without errors or remote requests", async ({ page }) => {
 
 for (const [name, colorScheme, preferences, background] of [
   ["light device", "light", {}, "rgb(255, 255, 255)"],
-  ["dark device", "dark", {}, "rgb(30, 32, 32)"],
-  ["forced dark", "light", { theme: "dark" }, "rgb(30, 32, 32)"],
+  ["dark device", "dark", {}, "rgb(39, 41, 41)"],
+  ["forced dark", "light", { theme: "dark" }, "rgb(39, 41, 41)"],
   ["forced light", "dark", { theme: "light" }, "rgb(255, 255, 255)"],
-  ["Helium dark", "dark", { background: "helium" }, "rgb(59, 60, 60)"],
+  ["Blended dark", "dark", { background: "blend" }, "rgb(30, 32, 32)"],
 ]) {
   test(`paints the ${name} background`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
@@ -119,10 +120,244 @@ for (const [name, colorScheme, preferences, background] of [
   });
 }
 
+test("chooses a local wallpaper, paints it without app.js, and removes it across tabs", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Customize" }).click();
+  await page.getByRole("radio", { name: "Solid color", exact: true }).check();
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(219, 228, 255)");
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("radio", { name: "Personal photo" }).click();
+  await (await chooser).setFiles("src/assets/extension-icon-256.png");
+  await expect(page.locator("html")).toHaveCSS("background-image", /blob:/);
+  await expect(page.getByRole("radio", { name: "Personal photo" })).toBeChecked();
+  await expect(page.locator("#color-row")).toBeHidden();
+
+  await page.getByRole("radio", { name: "Solid color", exact: true }).check();
+  await expect(page.locator("html")).toHaveCSS("background-image", "none");
+  await expect(page.locator("#color-row")).toBeVisible();
+  await page.getByRole("radio", { name: "Personal photo" }).check();
+  await expect(page.locator("html")).toHaveCSS("background-image", /blob:/);
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveCSS("background-image", /blob:/);
+  const displayedBytes = await page.evaluate(async () => {
+    const url = document.documentElement.style.backgroundImage.slice(5, -2);
+    const response = await fetch(url);
+
+    return Array.from(new Uint8Array(await response.arrayBuffer()));
+  });
+  expect(Buffer.from(displayedBytes)).toEqual(await readFile("src/assets/extension-icon-256.png"));
+  await page.getByRole("button", { name: "Customize" }).click();
+
+  const second = await context.newPage();
+  await second.route("**/assets/app.js", (route) => route.abort());
+  await second.goto("/");
+  await expect(second.locator("html")).toHaveCSS("background-image", /data:image\/webp;base64,/);
+
+  await page.getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(page.locator("html")).toHaveCSS("background-image", "none");
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(219, 228, 255)");
+  await second.unroute("**/assets/app.js");
+  await second.reload();
+  await expect(second.locator("html")).toHaveCSS("background-image", "none");
+
+  await page.getByRole("radio", { name: "Shimmer", exact: true }).check();
+  await page.locator("#wallpaper").setInputFiles("src/assets/extension-icon-256.png");
+  await expect(second.locator("html")).toHaveCSS("background-image", /blob:/);
+  await expect(second.locator("body")).toHaveCSS("content", "none", { pseudo: "before" });
+  await page.getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(second.locator("html")).toHaveCSS("background-image", "none");
+  await expect(second.locator("body")).toHaveCSS("background-image", /linear-gradient/, {
+    pseudo: "before",
+  });
+  await second.emulateMedia({ reducedMotion: "reduce" });
+  await expect(second.locator("#shimmer")).toHaveCount(0);
+  await expect(second.locator("body")).toHaveCSS("background-image", /linear-gradient/, {
+    pseudo: "before",
+  });
+});
+
+test("a photo larger than the screen is stored at screen size, sharp, and transparent", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const screenSide = await page.evaluate(
+    () => Math.max(screen.width, screen.height) * devicePixelRatio,
+  );
+  // A portrait photo whose shorter side is twice the screen's longer side: opaque blue on the
+  // left, transparent on the right.
+  const largePhoto = await page.evaluate(async (side) => {
+    const canvas = new OffscreenCanvas(side * 2, side * 3);
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#3366cc";
+    context.fillRect(0, 0, side, side * 3);
+    const blob = await canvas.convertToBlob({ type: "image/png" });
+
+    return Array.from(new Uint8Array(await blob.arrayBuffer()));
+  }, screenSide);
+
+  await page.getByRole("button", { name: "Customize" }).click();
+  await page.locator("#wallpaper").setInputFiles({
+    name: "large.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(largePhoto),
+  });
+  await expect(page.locator("html")).toHaveCSS("background-image", /blob:/);
+
+  const stored = await page.evaluate(async () => {
+    const url = document.documentElement.style.backgroundImage.slice(5, -2);
+    const bitmap = await createImageBitmap(await (await fetch(url)).blob());
+    const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d");
+    context.drawImage(bitmap, 0, 0);
+    const middle = Math.round(bitmap.height / 2);
+    const block = context.getImageData(bitmap.width / 4 - 16, middle - 16, 32, 32).data;
+    const opaque = [0, 0, 0, 0];
+
+    for (let i = 0; i < block.length; i++) {
+      opaque[i % 4] += block[i] / (block.length / 4);
+    }
+
+    return {
+      width: bitmap.width,
+      height: bitmap.height,
+      opaque: opaque.map(Math.round),
+      transparent: context.getImageData((bitmap.width * 3) / 4, middle, 1, 1).data[3],
+    };
+  });
+
+  expect(stored).toMatchObject({ width: screenSide, height: screenSide * 1.5, transparent: 0 });
+
+  // Helium adds anti-fingerprinting noise to canvas reads, which can move even an average by
+  // a level or two, so this checks the colors survive rather than exact pixels.
+  for (const [channel, expected] of [51, 102, 204, 255].entries()) {
+    expect(Math.abs(stored.opaque[channel] - expected)).toBeLessThanOrEqual(2);
+  }
+
+  // Half see-through, so black or white text depends on the appearance: keep the theme's.
+  await expect(page.locator("html")).not.toHaveAttribute("data-photo-ink");
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(39, 41, 41)");
+});
+
+test("an AVIF photo that fits the screen keeps its original bytes", async ({ page }) => {
+  // 16×16 #3366cc, lossless, from avifenc.
+  const avif = Buffer.from(
+    "AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUEAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAA" +
+      "AAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAIgAAAChpaW5mAAAAAAABAAAA" +
+      "GmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAEAAAABAAAAAQcGl4aQAA" +
+      "AAADCAgIAAAADGF2MUOBIAAAAAAAE2NvbHJuY2x4AAEAAgAAgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAKm1kYXQS" +
+      "AAoIOAz/2EBAgCQyFBAAAAAUub0fBgMGAnaoXQuqtn1w",
+    "base64",
+  );
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Customize" }).click();
+  await page.locator("#wallpaper").setInputFiles({
+    name: "photo.avif",
+    mimeType: "image/avif",
+    buffer: avif,
+  });
+  await expect(page.locator("html")).toHaveCSS("background-image", /blob:/);
+
+  const displayedBytes = await page.evaluate(async () => {
+    const url = document.documentElement.style.backgroundImage.slice(5, -2);
+
+    return Array.from(new Uint8Array(await (await fetch(url)).arrayBuffer()));
+  });
+  expect(Buffer.from(displayedBytes)).toEqual(avif);
+  await expect(page.locator("html")).toHaveAttribute("data-photo-ink", "light");
+});
+
+test("Shimmer keeps its static bands if WebGL is unavailable", async ({ page }) => {
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    window.shimmerAttempts = 0;
+    HTMLCanvasElement.prototype.getContext = function (type, options) {
+      if (type === "webgl2") {
+        window.shimmerAttempts++;
+
+        return null;
+      }
+
+      return getContext.call(this, type, options);
+    };
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Customize" }).click();
+  await page.getByRole("radio", { name: "Shimmer" }).check();
+  await expect.poll(() => page.evaluate(() => window.shimmerAttempts)).toBe(1);
+  await expect(page.locator("html")).not.toHaveAttribute("data-shimmer-intro");
+  await expect(page.locator("body")).toHaveCSS("background-image", /linear-gradient/, {
+    pseudo: "before",
+  });
+
+  await page.getByRole("radio", { name: "Dark", exact: true }).check();
+  await expect(page.locator("body")).toHaveCSS("background-image", /linear-gradient/, {
+    pseudo: "before",
+  });
+  await expect(page.locator("#shimmer")).toHaveCount(0);
+  expect(await page.evaluate(() => window.shimmerAttempts)).toBe(1);
+});
+
+test("the first solid color follows the appearance and the chosen color survives switching modes", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Customize" }).click();
+  const swatch = page.getByLabel("Background color");
+
+  await expect(page.locator(".solid-sample")).toHaveCSS("background-color", "rgb(36, 44, 72)");
+  await page.getByRole("radio", { name: "Solid color", exact: true }).check();
+  await expect(swatch).toHaveValue("#242c48");
+  await swatch.fill("#777777");
+  await expect(page.locator("#date")).toHaveCSS("color", "rgb(0, 0, 0)");
+  await expect(page.locator("#search-form")).toHaveCSS("background-color", "rgb(235, 235, 235)");
+  await expect(page.locator("footer")).toHaveCSS("color", "rgb(0, 0, 0)");
+  await expect(page.getByRole("dialog")).toHaveCSS("background-color", "rgb(36, 38, 38)");
+
+  await page.getByRole("radio", { name: "Shimmer", exact: true }).check();
+  await expect(swatch).toBeHidden();
+  await expect(page.getByLabel("Dark background")).toBeHidden();
+  await page.getByRole("radio", { name: "Solid color", exact: true }).check();
+  await expect(swatch).toHaveValue("#777777");
+});
+
+test("Customize requests its stylesheet on demand and waits for it before opening", async ({
+  page,
+}) => {
+  const stylesheet = "**/settings/panel.css";
+  const requests = [];
+  await page.route(stylesheet, (route) => requests.push(route));
+  await page.goto("/");
+  expect(requests).toHaveLength(0);
+
+  const customize = page.getByRole("button", { name: "Customize" });
+  await customize.click();
+  await expect.poll(() => requests.length).toBe(1);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await requests[0].abort();
+  await expect(customize).not.toHaveAttribute("aria-busy");
+
+  await customize.click();
+  await expect.poll(() => requests.length).toBe(2);
+  await requests[1].continue();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await customize.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  expect(requests).toHaveLength(2);
+});
+
 test("settings changes apply at once and persist", async ({ page }) => {
   await page.goto("/");
 
   await page.getByRole("button", { name: "Customize" }).click();
+  await page.locator("#clock-settings > summary").click();
   await page.getByRole("switch", { name: "Show clock" }).uncheck();
 
   await expect(page.locator("h1")).toBeHidden();
@@ -146,17 +381,18 @@ test("reduced motion fades Customize in place instead of sliding it", async ({ p
   await expect(dialog).toHaveCSS("transform", "none");
 });
 
-test("the dark background setting is disabled in a light appearance", async ({ page }) => {
+test("the dark background setting appears only with a dark appearance", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
 
   await page.getByRole("button", { name: "Customize" }).click();
-  await page.getByLabel("Appearance").selectOption("light");
+  await page.getByRole("radio", { name: "Light", exact: true }).check();
 
-  await expect(page.getByLabel("Dark background")).toBeDisabled();
+  await expect(page.getByLabel("Dark background")).toBeHidden();
 
-  await page.getByLabel("Appearance").selectOption("system");
+  await page.getByRole("radio", { name: "Match device", exact: true }).check();
 
-  await expect(page.getByLabel("Dark background")).toBeEnabled();
+  await expect(page.getByLabel("Dark background")).toBeVisible();
 });
 
 test("Customize closes on a backdrop click but not after a dragged selection", async ({ page }) => {
@@ -164,6 +400,7 @@ test("Customize closes on a backdrop click but not after a dragged selection", a
   const dialog = page.getByRole("dialog");
 
   await page.getByRole("button", { name: "Customize" }).click();
+  await page.locator("#font-settings > summary").click();
   await page.getByLabel("UI", { exact: true }).selectOption("custom");
   const field = page.getByLabel("UI font family");
   await field.fill("JetBrains Mono");
@@ -200,12 +437,13 @@ test("changes from another tab apply while Customize is open and are not reverte
   await second.goto("/");
 
   await first.getByRole("button", { name: "Customize" }).click();
+  await first.locator("#clock-settings > summary").click();
   await second.getByRole("button", { name: "Customize" }).click();
-  await second.getByLabel("Appearance").selectOption("dark");
+  await second.getByRole("radio", { name: "Dark", exact: true }).check();
   await second.keyboard.press("Escape");
 
   // The open panel shows the other tab's change instead of keeping a stale copy.
-  await expect(first.getByLabel("Appearance")).toHaveValue("dark");
+  await expect(first.getByRole("radio", { name: "Dark", exact: true })).toBeChecked();
 
   await first.getByRole("switch", { name: "Display seconds" }).check();
 
@@ -227,11 +465,11 @@ test("a late startup sync read does not revert a change made meanwhile", async (
   await page.goto("/");
 
   await page.getByRole("button", { name: "Customize" }).click();
-  await page.getByLabel("Appearance").selectOption("light");
+  await page.getByRole("radio", { name: "Light", exact: true }).check();
   await releaseSyncReads(page);
 
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(page.getByLabel("Appearance")).toHaveValue("light");
+  await expect(page.getByRole("radio", { name: "Light", exact: true })).toBeChecked();
 
   const saved = await page.evaluate(
     (key) => JSON.parse(localStorage.getItem(key)),
@@ -251,7 +489,7 @@ test("a late startup sync read does not revert another tab's newer change", asyn
   await second.goto("/");
 
   await second.getByRole("button", { name: "Customize" }).click();
-  await second.getByLabel("Appearance").selectOption("light");
+  await second.getByRole("radio", { name: "Light", exact: true }).check();
 
   await expect(first.locator("html")).toHaveAttribute("data-theme", "light");
 
@@ -471,6 +709,7 @@ test("with typing to search off, only slash focuses search", async ({ page }) =>
   await page.goto("/");
 
   await page.getByRole("button", { name: "Customize" }).click();
+  await page.locator("#search-settings > summary").click();
   await page.getByRole("switch", { name: "Type anywhere to search" }).uncheck();
   await page.keyboard.press("Escape");
   await page.reload();
@@ -616,6 +855,7 @@ test("pinned sites are off by default and keep their list while off", async ({ p
   expect(await page.evaluate(() => window.bootstrapSites)).toBe("undefined");
 
   await page.getByRole("button", { name: "Customize" }).click();
+  await page.locator("#search-settings > summary").click();
   const toggle = page.getByRole("switch", { name: "Show pinned sites" });
 
   await expect(toggle).not.toBeChecked();
@@ -697,6 +937,7 @@ test("pinned sites sit below the clock and date, last on the page", async ({ pag
 test("adds, renames, reorders, and removes pinned sites in Customize", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Customize" }).click();
+  await page.locator("#search-settings > summary").click();
   await page.getByRole("switch", { name: "Show pinned sites" }).check();
   const address = page.getByLabel("Site address");
   const add = page.getByRole("button", { name: "Add site" });
@@ -774,6 +1015,7 @@ test("pinned sites persist and follow changes from another tab", async ({ contex
 
   // The switch reaches the other tab too, as other preferences do.
   await first.getByRole("button", { name: "Customize" }).click();
+  await first.locator("#search-settings > summary").click();
   await first.getByRole("switch", { name: "Show pinned sites" }).check();
   await first.getByLabel("Site address").fill("example.com");
   await first.getByLabel("Site address").press("Enter");
@@ -799,6 +1041,7 @@ test("a late startup sync read does not revert sites pinned meanwhile", async ({
   await page.reload();
 
   await page.getByRole("button", { name: "Customize" }).click();
+  await page.locator("#search-settings > summary").click();
   await page.getByLabel("Site address").fill("example.com");
   await page.getByLabel("Site address").press("Enter");
   await releaseSyncReads(page);
@@ -822,6 +1065,7 @@ test("a late startup sync read does not revert sites another tab pinned", async 
   await second.goto("/");
 
   await second.getByRole("button", { name: "Customize" }).click();
+  await second.locator("#search-settings > summary").click();
   await second.getByLabel("Site address").fill("example.com");
   await second.getByLabel("Site address").press("Enter");
 
@@ -901,6 +1145,7 @@ test("adding stops at eight pinned sites", async ({ page }) => {
   await savePinnedSites(page, sites);
   await page.reload();
   await page.getByRole("button", { name: "Customize" }).click();
+  await page.locator("#search-settings > summary").click();
 
   await page.getByLabel("Site address").fill("h.example.com");
   await page.getByLabel("Site address").press("Enter");
@@ -927,6 +1172,7 @@ test("adding and renaming stop when the list would be too large to sync", async 
   await savePinnedSites(page, sites);
   await page.reload();
   await page.getByRole("button", { name: "Customize" }).click();
+  await page.locator("#search-settings > summary").click();
 
   const address = page.getByLabel("Site address");
   await address.fill("e.example.com");
@@ -971,7 +1217,7 @@ test("Customize says when a change is saved here but sync rejected it", async ({
   await expect(status).toHaveRole("status");
   await expect(status).toBeHidden();
 
-  await page.getByLabel("Appearance").selectOption("dark");
+  await page.getByRole("radio", { name: "Dark", exact: true }).check();
 
   await expect(status).toBeVisible();
   await expect(status).toHaveText(NOT_SYNCED);
@@ -987,7 +1233,7 @@ test("Customize says when a change is saved here but sync rejected it", async ({
   await page.evaluate(() => {
     window.failSyncWrites = false;
   });
-  await page.getByLabel("Appearance").selectOption("light");
+  await page.getByRole("radio", { name: "Light", exact: true }).check();
 
   await expect(status).toBeHidden();
 
@@ -1009,6 +1255,7 @@ test("an older list too large for sync stays local until it is short enough", as
   await releaseSyncReads(page);
 
   await page.getByRole("button", { name: "Customize" }).click();
+  await page.locator("#search-settings > summary").click();
   const status = page.locator("#sync-status");
 
   await expect(status).toHaveText(NOT_SYNCED);

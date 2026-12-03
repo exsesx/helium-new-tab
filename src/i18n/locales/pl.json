@@ -63,5 +63,17 @@
   "siteNameFor": "Nazwa dla {site}",
   "moveSiteUp": "Przenieś {site} w górę",
   "moveSiteDown": "Przenieś {site} w dół",
-  "removeSite": "Usuń {site}"
+  "removeSite": "Usuń {site}",
+  "wallpaper": "Własne zdjęcie",
+  "wallpaperError": "Nie udało się zapisać obrazu. Spróbuj użyć innego.",
+  "pageColor": "Kolor tła",
+  "pageBackground": "Tło",
+  "themeBackground": "Motyw",
+  "solidColor": "Jednolity kolor",
+  "replacePhoto": "Zastąp…",
+  "removePhoto": "Usuń",
+  "photoLocal": "Tylko na tym urządzeniu. Zdjęcie zasłania wybrane tło.",
+  "clockAndDate": "Zegar i data",
+  "searchShortcuts": "Wyszukiwanie i skróty",
+  "fonts": "Czcionki"
 }

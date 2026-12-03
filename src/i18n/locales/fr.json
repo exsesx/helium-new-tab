@@ -63,5 +63,17 @@
   "siteNameFor": "Nom de {site}",
   "moveSiteUp": "Monter {site}",
   "moveSiteDown": "Descendre {site}",
-  "removeSite": "Retirer {site}"
+  "removeSite": "Retirer {site}",
+  "wallpaper": "Photo personnelle",
+  "wallpaperError": "Impossible d’enregistrer cette image. Essayez une autre image.",
+  "pageColor": "Couleur de fond",
+  "pageBackground": "Arrière-plan",
+  "themeBackground": "Thème",
+  "solidColor": "Couleur unie",
+  "replacePhoto": "Remplacer…",
+  "removePhoto": "Retirer",
+  "photoLocal": "Sur cet appareil uniquement. La photo recouvre l’arrière-plan choisi.",
+  "clockAndDate": "Horloge et date",
+  "searchShortcuts": "Recherche et raccourcis",
+  "fonts": "Polices"
 }

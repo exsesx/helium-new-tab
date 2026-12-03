@@ -63,5 +63,17 @@
   "siteNameFor": "Nome per {site}",
   "moveSiteUp": "Sposta {site} su",
   "moveSiteDown": "Sposta {site} giù",
-  "removeSite": "Rimuovi {site}"
+  "removeSite": "Rimuovi {site}",
+  "wallpaper": "Foto personale",
+  "wallpaperError": "Impossibile salvare l’immagine. Prova con un’altra.",
+  "pageColor": "Colore di sfondo",
+  "pageBackground": "Sfondo",
+  "themeBackground": "Tema",
+  "solidColor": "Tinta unita",
+  "replacePhoto": "Sostituisci…",
+  "removePhoto": "Rimuovi",
+  "photoLocal": "Solo su questo dispositivo. La foto copre lo sfondo scelto.",
+  "clockAndDate": "Orologio e data",
+  "searchShortcuts": "Ricerca e scorciatoie",
+  "fonts": "Caratteri"
 }

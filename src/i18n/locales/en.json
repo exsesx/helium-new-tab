@@ -63,5 +63,17 @@
   "siteNameFor": "Name for {site}",
   "moveSiteUp": "Move {site} up",
   "moveSiteDown": "Move {site} down",
-  "removeSite": "Remove {site}"
+  "removeSite": "Remove {site}",
+  "wallpaper": "Personal photo",
+  "wallpaperError": "Could not save this image. Try another picture.",
+  "pageColor": "Background color",
+  "pageBackground": "Background",
+  "themeBackground": "Theme",
+  "solidColor": "Solid color",
+  "replacePhoto": "Replace…",
+  "removePhoto": "Remove",
+  "photoLocal": "Only on this device. A photo covers the background you chose.",
+  "clockAndDate": "Clock & date",
+  "searchShortcuts": "Search & shortcuts",
+  "fonts": "Fonts"
 }

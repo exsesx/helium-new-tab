@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "ignorePatterns": ["dist/**", "bun.lock"],
+  "ignorePatterns": ["dist/**", "bun.lock", "src/vendor/**"],
   "htmlWhitespaceSensitivity": "ignore",
   "printWidth": 100,
   "tabWidth": 2

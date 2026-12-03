@@ -22,354 +22,457 @@
 
   <p id="sync-status" class="sync-status" role="status"></p>
 
-  <div class="setting">
-    <label for="language" data-i18n="language">Language</label>
-    <span class="select-control">
-      <select id="language">
-        <option value="auto" data-i18n="automatic">Automatic</option>
-      </select>
-    </span>
-  </div>
-
-  <div class="setting">
-    <label for="theme" data-i18n="appearance">Appearance</label>
-    <span class="select-control">
-      <select id="theme">
-        <option value="system" data-i18n="systemTheme">Match device</option>
-        <option value="light" data-i18n="light">Light</option>
-        <option value="dark" data-i18n="dark">Dark</option>
-      </select>
-    </span>
-  </div>
-
-  <div class="setting">
-    <label for="background" data-i18n="darkBackground">Dark background</label>
-    <span class="select-control">
-      <select id="background">
-        <option value="blend" data-i18n="backgroundBlend">Blended</option>
-        <option value="helium" data-i18n="backgroundHelium">Helium</option>
-      </select>
-    </span>
-  </div>
-
-  <div class="setting">
-    <label for="show-clock" data-i18n="showClock">Show clock</label>
-    <input id="show-clock" type="checkbox" role="switch" />
-  </div>
-
-  <div class="setting">
-    <label for="time-format" data-i18n="timeFormat">Time format</label>
-    <span class="select-control">
-      <select id="time-format">
-        <option value="auto" data-i18n="automatic">Automatic</option>
-        <option value="12h" data-i18n="twelveHour">12-hour</option>
-        <option value="24h" data-i18n="twentyFourHour">24-hour</option>
-      </select>
-    </span>
-  </div>
-
-  <div class="setting">
-    <label for="show-seconds" data-i18n="showSeconds">Display seconds</label>
-    <input id="show-seconds" type="checkbox" role="switch" />
-  </div>
-
-  <div class="setting">
-    <label for="show-date" data-i18n="showDate">Show date</label>
-    <input id="show-date" type="checkbox" role="switch" />
-  </div>
-
-  <div class="setting">
-    <label for="type-to-search" data-i18n="typeToSearch">Type anywhere to search</label>
-    <input
-      id="type-to-search"
-      type="checkbox"
-      role="switch"
-      aria-describedby="type-to-search-help"
-    />
-  </div>
-
-  <p id="type-to-search-help" class="setting-help" data-i18n="typeToSearchHelp">
-    Typing on this page goes straight to the search field. When this is off, press / first.
-  </p>
-
-  <div id="service-icons-setting">
-    <div class="setting">
-      <label for="show-service-icons" data-i18n="showServiceIcons">Show service icons</label>
-      <input
-        id="show-service-icons"
-        type="checkbox"
-        role="switch"
-        aria-describedby="service-icons-help"
-      />
-    </div>
-
-    <p id="service-icons-help" class="setting-help" data-i18n="serviceIconsHelp">
-      Uses site icons already saved in your browser, in the search field and for pinned sites.
-      Nothing is downloaded. Turning this on asks for permission to read them.
-    </p>
-  </div>
-
-  <div class="pinned-settings">
-    <div class="setting">
-      <label for="show-pinned-sites" data-i18n="showPinnedSites">Show pinned sites</label>
-      <input
-        id="show-pinned-sites"
-        type="checkbox"
-        role="switch"
-        aria-describedby="show-pinned-sites-help"
-      />
-    </div>
-
-    <p id="show-pinned-sites-help" class="setting-help" data-i18n="showPinnedSitesHelp">
-      Up to 8 shortcuts below the clock and date. Hiding them keeps your list.
-    </p>
-
-    <!-- Disabled as a whole while pinned sites are off; see dependencies in panel.js. -->
-    <fieldset
-      id="pinned-site-controls"
-      class="pinned-site-controls"
-      aria-label="Pinned sites"
-      data-i18n-label="pinnedSites"
-    >
-      <ol id="pinned-site-list" class="pinned-site-list"></ol>
-
-      <template id="pinned-site-item">
-        <li class="pinned-site-item">
-          <input
-            class="site-name"
-            type="text"
-            maxlength="40"
-            autocomplete="off"
-            spellcheck="false"
-            data-action="rename"
-            data-i18n-label="siteNameFor"
-          />
-          <button class="icon-button" type="button" data-action="up" data-i18n-label="moveSiteUp">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <path d="m6 15 6-6 6 6" />
-            </svg>
-          </button>
-          <button
-            class="icon-button"
-            type="button"
-            data-action="down"
-            data-i18n-label="moveSiteDown"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </button>
-          <button
-            class="icon-button"
-            type="button"
-            data-action="remove"
-            data-i18n-label="removeSite"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <path d="m7 7 10 10M17 7 7 17" />
-            </svg>
-          </button>
-        </li>
-      </template>
-
-      <form id="pinned-site-form" class="pinned-site-form" novalidate>
-        <div class="site-field">
-          <label for="pinned-site-address" data-i18n="siteAddress">Site address</label>
-          <input
-            id="pinned-site-address"
-            type="text"
-            inputmode="url"
-            maxlength="2048"
-            placeholder="example.com"
-            autocomplete="off"
-            autocapitalize="off"
-            spellcheck="false"
-            aria-describedby="pinned-site-error"
-          />
-          <p id="pinned-site-error" class="field-error" aria-live="polite"></p>
-        </div>
-
-        <div class="site-field">
-          <label for="pinned-site-title" data-i18n="siteName">Name (optional)</label>
-          <input id="pinned-site-title" type="text" maxlength="40" autocomplete="off" />
-        </div>
-
-        <button id="add-pinned-site" class="add-site-button" type="submit" data-i18n="addSite">
-          Add site
-        </button>
-
-        <p id="pinned-sites-full" class="section-help" data-i18n="pinnedSitesFull" hidden>
-          8 sites is the limit. Remove one to add another.
-        </p>
-      </form>
+  <div class="settings-group appearance-group">
+    <fieldset class="appearance-choices">
+      <legend data-i18n="appearance">Appearance</legend>
+      <div class="segments">
+        <label>
+          <input type="radio" name="theme" value="system" />
+          <span data-i18n="systemTheme">Match device</span>
+        </label>
+        <label>
+          <input type="radio" name="theme" value="light" />
+          <span data-i18n="light">Light</span>
+        </label>
+        <label>
+          <input type="radio" name="theme" value="dark" />
+          <span data-i18n="dark">Dark</span>
+        </label>
+      </div>
     </fieldset>
+
+    <fieldset class="appearance-choices">
+      <legend data-i18n="pageBackground">Background</legend>
+      <div class="backdrop-choices">
+        <label>
+          <input type="radio" name="backdrop" value="theme" />
+          <i class="theme-sample" aria-hidden="true">
+            <svg viewBox="0 0 256 256"><use href="#helium-mark" /></svg>
+          </i>
+          <span data-i18n="themeBackground">Theme</span>
+        </label>
+        <label>
+          <input type="radio" name="backdrop" value="shimmer" />
+          <i class="shimmer-sample" aria-hidden="true">
+            <svg viewBox="0 0 256 256"><use href="#helium-mark" /></svg>
+          </i>
+          <span>Shimmer</span>
+        </label>
+        <label>
+          <input type="radio" name="backdrop" value="solid" />
+          <i class="solid-sample" aria-hidden="true">
+            <svg viewBox="0 0 256 256"><use href="#helium-mark" /></svg>
+          </i>
+          <span data-i18n="solidColor">Solid color</span>
+        </label>
+        <label>
+          <input type="radio" name="backdrop" value="photo" />
+          <i id="wallpaper-thumbnail" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="4" width="18" height="16" rx="3" />
+              <circle cx="8" cy="9" r="1.5" />
+              <path d="m4 18 5-5 3 3 4-6 5 7" />
+            </svg>
+          </i>
+          <span id="photo-label" data-i18n="wallpaper">Personal photo</span>
+        </label>
+      </div>
+      <div id="color-row" class="setting" hidden>
+        <label for="page-color" data-i18n="pageColor">Background color</label>
+        <input id="page-color" type="color" />
+      </div>
+      <div id="dark-background-row" class="setting">
+        <label for="background" data-i18n="darkBackground">Dark background</label>
+        <span class="select-control">
+          <select id="background">
+            <option value="blend" data-i18n="backgroundBlend">Blended</option>
+            <option value="helium" data-i18n="backgroundHelium">Helium</option>
+          </select>
+        </span>
+      </div>
+    </fieldset>
+
+    <div class="photo-controls" role="group" aria-labelledby="photo-label" hidden>
+      <button id="choose-wallpaper" type="button" data-i18n="replacePhoto">Replace…</button>
+      <button id="reset-wallpaper" type="button" data-i18n="removePhoto">Remove</button>
+    </div>
+    <input id="wallpaper" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden />
+
+    <p id="photo-local" class="setting-help" data-i18n="photoLocal" hidden>
+      Only on this device. A photo covers the background you chose.
+    </p>
+    <p id="wallpaper-error" class="sync-status" role="status"></p>
   </div>
 
-  <fieldset class="font-settings">
-    <legend data-i18n="globalFonts">Global fonts</legend>
+  <div class="settings-group">
+    <details class="settings-section" id="clock-settings">
+      <summary>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+        <span data-i18n="clockAndDate">Clock &amp; date</span>
+        <small id="clock-summary"></small>
+      </summary>
+      <div class="setting">
+        <label for="show-clock" data-i18n="showClock">Show clock</label>
+        <input id="show-clock" type="checkbox" role="switch" />
+      </div>
+
+      <div class="setting">
+        <label for="time-format" data-i18n="timeFormat">Time format</label>
+        <span class="select-control">
+          <select id="time-format">
+            <option value="auto" data-i18n="automatic">Automatic</option>
+            <option value="12h" data-i18n="twelveHour">12-hour</option>
+            <option value="24h" data-i18n="twentyFourHour">24-hour</option>
+          </select>
+        </span>
+      </div>
+
+      <div class="setting">
+        <label for="show-seconds" data-i18n="showSeconds">Display seconds</label>
+        <input id="show-seconds" type="checkbox" role="switch" />
+      </div>
+
+      <div class="setting">
+        <label for="show-date" data-i18n="showDate">Show date</label>
+        <input id="show-date" type="checkbox" role="switch" />
+      </div>
+    </details>
+
+    <details class="settings-section" id="search-settings">
+      <summary>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <path d="m16 16 4.5 4.5" />
+        </svg>
+        <span data-i18n="searchShortcuts">Search &amp; shortcuts</span>
+        <small id="search-summary"></small>
+      </summary>
+      <div class="setting">
+        <label for="type-to-search" data-i18n="typeToSearch">Type anywhere to search</label>
+        <input
+          id="type-to-search"
+          type="checkbox"
+          role="switch"
+          aria-describedby="type-to-search-help"
+        />
+      </div>
+
+      <p id="type-to-search-help" class="setting-help" data-i18n="typeToSearchHelp">
+        Typing on this page goes straight to the search field. When this is off, press / first.
+      </p>
+
+      <div id="service-icons-setting">
+        <div class="setting">
+          <label for="show-service-icons" data-i18n="showServiceIcons">Show service icons</label>
+          <input
+            id="show-service-icons"
+            type="checkbox"
+            role="switch"
+            aria-describedby="service-icons-help"
+          />
+        </div>
+
+        <p id="service-icons-help" class="setting-help" data-i18n="serviceIconsHelp">
+          Uses site icons already saved in your browser, in the search field and for pinned sites.
+          Nothing is downloaded. Turning this on asks for permission to read them.
+        </p>
+      </div>
+
+      <div class="pinned-settings">
+        <div class="setting">
+          <label for="show-pinned-sites" data-i18n="showPinnedSites">Show pinned sites</label>
+          <input
+            id="show-pinned-sites"
+            type="checkbox"
+            role="switch"
+            aria-describedby="show-pinned-sites-help"
+          />
+        </div>
+
+        <p id="show-pinned-sites-help" class="setting-help" data-i18n="showPinnedSitesHelp">
+          Up to 8 shortcuts below the clock and date. Hiding them keeps your list.
+        </p>
+
+        <fieldset
+          id="pinned-site-controls"
+          class="pinned-site-controls"
+          aria-label="Pinned sites"
+          data-i18n-label="pinnedSites"
+        >
+          <ol id="pinned-site-list" class="pinned-site-list"></ol>
+
+          <template id="pinned-site-item">
+            <li class="pinned-site-item">
+              <input
+                class="site-name"
+                type="text"
+                maxlength="40"
+                autocomplete="off"
+                spellcheck="false"
+                data-action="rename"
+                data-i18n-label="siteNameFor"
+              />
+              <button
+                class="icon-button"
+                type="button"
+                data-action="up"
+                data-i18n-label="moveSiteUp"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <path d="m6 15 6-6 6 6" />
+                </svg>
+              </button>
+              <button
+                class="icon-button"
+                type="button"
+                data-action="down"
+                data-i18n-label="moveSiteDown"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              <button
+                class="icon-button"
+                type="button"
+                data-action="remove"
+                data-i18n-label="removeSite"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <path d="m7 7 10 10M17 7 7 17" />
+                </svg>
+              </button>
+            </li>
+          </template>
+
+          <form id="pinned-site-form" class="pinned-site-form" novalidate>
+            <div class="site-field">
+              <label for="pinned-site-address" data-i18n="siteAddress">Site address</label>
+              <input
+                id="pinned-site-address"
+                type="text"
+                inputmode="url"
+                maxlength="2048"
+                placeholder="example.com"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                aria-describedby="pinned-site-error"
+              />
+              <p id="pinned-site-error" class="field-error" aria-live="polite"></p>
+            </div>
+
+            <div class="site-field">
+              <label for="pinned-site-title" data-i18n="siteName">Name (optional)</label>
+              <input id="pinned-site-title" type="text" maxlength="40" autocomplete="off" />
+            </div>
+
+            <button id="add-pinned-site" class="add-site-button" type="submit" data-i18n="addSite">
+              Add site
+            </button>
+
+            <p id="pinned-sites-full" class="section-help" data-i18n="pinnedSitesFull" hidden>
+              8 sites is the limit. Remove one to add another.
+            </p>
+          </form>
+        </fieldset>
+      </div>
+    </details>
+
+    <details class="settings-section" id="font-settings">
+      <summary>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m3 18 5-13 5 13m-8-4h6m4-3c3-2 6-1 6 2v5m0-5c-8-1-8 7-1 4" />
+        </svg>
+        <span data-i18n="fonts">Fonts</span>
+        <small id="font-summary"></small>
+      </summary>
+      <fieldset class="font-settings">
+        <legend data-i18n="globalFonts">Global fonts</legend>
+
+        <div class="setting">
+          <label for="ui-font" data-i18n="ui">UI</label>
+          <span class="select-control">
+            <select id="ui-font">
+              <option value="system" data-i18n="systemFont">System</option>
+              <option value="custom" data-i18n="custom">Custom…</option>
+            </select>
+          </span>
+        </div>
+
+        <div id="ui-custom-row" class="custom-font" hidden>
+          <label for="ui-custom-font" data-i18n="uiFamily">UI font family</label>
+          <input
+            id="ui-custom-font"
+            type="text"
+            maxlength="120"
+            placeholder="e.g. Inter"
+            data-i18n-placeholder="fontExample"
+            data-font-example="Inter"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="font-help"
+          />
+        </div>
+
+        <div class="setting">
+          <label for="mono-font" data-i18n="mono">Mono</label>
+          <span class="select-control">
+            <select id="mono-font">
+              <option value="system" data-i18n="systemFont">System</option>
+              <option value="custom" data-i18n="custom">Custom…</option>
+            </select>
+          </span>
+        </div>
+
+        <div id="mono-custom-row" class="custom-font" hidden>
+          <label for="mono-custom-font" data-i18n="monoFamily">Mono font family</label>
+          <input
+            id="mono-custom-font"
+            type="text"
+            maxlength="120"
+            placeholder="e.g. JetBrains Mono"
+            data-i18n-placeholder="fontExample"
+            data-font-example="JetBrains Mono"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="font-help"
+          />
+        </div>
+      </fieldset>
+
+      <p id="font-help" class="font-note" data-i18n="fontHelp">
+        UI is used for text, controls, and the clock. Mono is used for keyboard shortcuts. Custom
+        fonts must be installed on this device.
+      </p>
+
+      <details class="font-overrides">
+        <summary data-i18n="overrides">Component overrides</summary>
+
+        <div class="setting">
+          <label for="clock-font" data-i18n="clock">Clock</label>
+          <span class="select-control">
+            <select id="clock-font">
+              <option value="inherit" data-i18n="default">Default</option>
+              <option value="ui" data-i18n="uiFont">UI font</option>
+              <option value="mono" data-i18n="monoFont">Mono font</option>
+              <option value="custom" data-i18n="custom">Custom…</option>
+            </select>
+          </span>
+        </div>
+
+        <div id="clock-custom-row" class="custom-font" hidden>
+          <label for="clock-custom-font" data-i18n="clockFamily">Clock font family</label>
+          <input
+            id="clock-custom-font"
+            type="text"
+            maxlength="120"
+            placeholder="e.g. Inter"
+            data-i18n-placeholder="fontExample"
+            data-font-example="Inter"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="font-help"
+          />
+        </div>
+
+        <div class="setting">
+          <label for="date-font" data-i18n="date">Date</label>
+          <span class="select-control">
+            <select id="date-font">
+              <option value="inherit" data-i18n="default">Default</option>
+              <option value="ui" data-i18n="uiFont">UI font</option>
+              <option value="mono" data-i18n="monoFont">Mono font</option>
+              <option value="custom" data-i18n="custom">Custom…</option>
+            </select>
+          </span>
+        </div>
+
+        <div id="date-custom-row" class="custom-font" hidden>
+          <label for="date-custom-font" data-i18n="dateFamily">Date font family</label>
+          <input
+            id="date-custom-font"
+            type="text"
+            maxlength="120"
+            placeholder="e.g. Inter"
+            data-i18n-placeholder="fontExample"
+            data-font-example="Inter"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="font-help"
+          />
+        </div>
+
+        <div class="setting">
+          <label for="search-font" data-i18n="search">Search</label>
+          <span class="select-control">
+            <select id="search-font">
+              <option value="inherit" data-i18n="default">Default</option>
+              <option value="ui" data-i18n="uiFont">UI font</option>
+              <option value="mono" data-i18n="monoFont">Mono font</option>
+              <option value="custom" data-i18n="custom">Custom…</option>
+            </select>
+          </span>
+        </div>
+
+        <div id="search-custom-row" class="custom-font" hidden>
+          <label for="search-custom-font" data-i18n="searchFamily">Search font family</label>
+          <input
+            id="search-custom-font"
+            type="text"
+            maxlength="120"
+            placeholder="e.g. Inter"
+            data-i18n-placeholder="fontExample"
+            data-font-example="Inter"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="font-help"
+          />
+        </div>
+
+        <p class="font-note" data-i18n="overrideHelp">
+          Default follows your global font. Missing fonts use the default.
+        </p>
+      </details>
+    </details>
 
     <div class="setting">
-      <label for="ui-font" data-i18n="ui">UI</label>
+      <label for="language" class="language-label">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.5" />
+          <ellipse cx="12" cy="12" rx="3.5" ry="8.5" />
+          <path d="M4 12h16" />
+        </svg>
+        <span data-i18n="language">Language</span>
+      </label>
       <span class="select-control">
-        <select id="ui-font">
-          <option value="system" data-i18n="systemFont">System</option>
-          <option value="custom" data-i18n="custom">Custom…</option>
+        <select id="language">
+          <option value="auto" data-i18n="automatic">Automatic</option>
         </select>
       </span>
     </div>
-
-    <div id="ui-custom-row" class="custom-font" hidden>
-      <label for="ui-custom-font" data-i18n="uiFamily">UI font family</label>
-      <input
-        id="ui-custom-font"
-        type="text"
-        maxlength="120"
-        placeholder="e.g. Inter"
-        data-i18n-placeholder="fontExample"
-        data-font-example="Inter"
-        autocomplete="off"
-        spellcheck="false"
-        aria-describedby="font-help"
-      />
-    </div>
-
-    <div class="setting">
-      <label for="mono-font" data-i18n="mono">Mono</label>
-      <span class="select-control">
-        <select id="mono-font">
-          <option value="system" data-i18n="systemFont">System</option>
-          <option value="custom" data-i18n="custom">Custom…</option>
-        </select>
-      </span>
-    </div>
-
-    <div id="mono-custom-row" class="custom-font" hidden>
-      <label for="mono-custom-font" data-i18n="monoFamily">Mono font family</label>
-      <input
-        id="mono-custom-font"
-        type="text"
-        maxlength="120"
-        placeholder="e.g. JetBrains Mono"
-        data-i18n-placeholder="fontExample"
-        data-font-example="JetBrains Mono"
-        autocomplete="off"
-        spellcheck="false"
-        aria-describedby="font-help"
-      />
-    </div>
-  </fieldset>
-
-  <p id="font-help" class="font-note" data-i18n="fontHelp">
-    UI is used for text, controls, and the clock. Mono is used for keyboard shortcuts. Custom fonts
-    must be installed on this device.
-  </p>
-
-  <details class="font-overrides">
-    <summary data-i18n="overrides">Component overrides</summary>
-
-    <div class="setting">
-      <label for="clock-font" data-i18n="clock">Clock</label>
-      <span class="select-control">
-        <select id="clock-font">
-          <option value="inherit" data-i18n="default">Default</option>
-          <option value="ui" data-i18n="uiFont">UI font</option>
-          <option value="mono" data-i18n="monoFont">Mono font</option>
-          <option value="custom" data-i18n="custom">Custom…</option>
-        </select>
-      </span>
-    </div>
-
-    <div id="clock-custom-row" class="custom-font" hidden>
-      <label for="clock-custom-font" data-i18n="clockFamily">Clock font family</label>
-      <input
-        id="clock-custom-font"
-        type="text"
-        maxlength="120"
-        placeholder="e.g. Inter"
-        data-i18n-placeholder="fontExample"
-        data-font-example="Inter"
-        autocomplete="off"
-        spellcheck="false"
-        aria-describedby="font-help"
-      />
-    </div>
-
-    <div class="setting">
-      <label for="date-font" data-i18n="date">Date</label>
-      <span class="select-control">
-        <select id="date-font">
-          <option value="inherit" data-i18n="default">Default</option>
-          <option value="ui" data-i18n="uiFont">UI font</option>
-          <option value="mono" data-i18n="monoFont">Mono font</option>
-          <option value="custom" data-i18n="custom">Custom…</option>
-        </select>
-      </span>
-    </div>
-
-    <div id="date-custom-row" class="custom-font" hidden>
-      <label for="date-custom-font" data-i18n="dateFamily">Date font family</label>
-      <input
-        id="date-custom-font"
-        type="text"
-        maxlength="120"
-        placeholder="e.g. Inter"
-        data-i18n-placeholder="fontExample"
-        data-font-example="Inter"
-        autocomplete="off"
-        spellcheck="false"
-        aria-describedby="font-help"
-      />
-    </div>
-
-    <div class="setting">
-      <label for="search-font" data-i18n="search">Search</label>
-      <span class="select-control">
-        <select id="search-font">
-          <option value="inherit" data-i18n="default">Default</option>
-          <option value="ui" data-i18n="uiFont">UI font</option>
-          <option value="mono" data-i18n="monoFont">Mono font</option>
-          <option value="custom" data-i18n="custom">Custom…</option>
-        </select>
-      </span>
-    </div>
-
-    <div id="search-custom-row" class="custom-font" hidden>
-      <label for="search-custom-font" data-i18n="searchFamily">Search font family</label>
-      <input
-        id="search-custom-font"
-        type="text"
-        maxlength="120"
-        placeholder="e.g. Inter"
-        data-i18n-placeholder="fontExample"
-        data-font-example="Inter"
-        autocomplete="off"
-        spellcheck="false"
-        aria-describedby="font-help"
-      />
-    </div>
-
-    <p class="font-note" data-i18n="overrideHelp">
-      Default follows your global font. Missing fonts use the default.
-    </p>
-  </details>
+  </div>
 
   <p class="privacy-note" data-i18n="privacy">
     Saved in your browser profile. No tracking, no accounts.

@@ -63,5 +63,17 @@
   "siteNameFor": "{site} pavadinimas",
   "moveSiteUp": "Perkelti {site} aukštyn",
   "moveSiteDown": "Perkelti {site} žemyn",
-  "removeSite": "Pašalinti {site}"
+  "removeSite": "Pašalinti {site}",
+  "wallpaper": "Asmeninė nuotrauka",
+  "wallpaperError": "Nepavyko išsaugoti paveikslėlio. Pabandykite kitą.",
+  "pageColor": "Fono spalva",
+  "pageBackground": "Fonas",
+  "themeBackground": "Tema",
+  "solidColor": "Vientisa spalva",
+  "replacePhoto": "Pakeisti…",
+  "removePhoto": "Pašalinti",
+  "photoLocal": "Tik šiame įrenginyje. Nuotrauka uždengia pasirinktą foną.",
+  "clockAndDate": "Laikrodis ir data",
+  "searchShortcuts": "Paieška ir nuorodos",
+  "fonts": "Šriftai"
 }
