@@ -127,6 +127,7 @@ export async function saveWallpaper(file) {
     localStorage.setItem(WALLPAPER_KEY, stored);
     applyWallpaper(stored);
     await showWallpaperFile(id);
+    // A file left behind only costs disk space; the record no longer points to it.
     await forgetFile(previous).catch(() => {});
   } catch (error) {
     await forgetFile(id).catch(() => {});
@@ -140,6 +141,7 @@ export function getSavedWallpaper() {
   try {
     return readWallpaper(localStorage.getItem(WALLPAPER_KEY));
   } catch {
+    // Storage may be disabled, which reads as no saved photo.
     return undefined;
   }
 }
@@ -156,5 +158,6 @@ export function clearWallpaper() {
   localStorage.removeItem(WALLPAPER_KEY);
   applyWallpaper(null);
   void showWallpaperFile();
+  // The record is already gone, so a file left behind only costs disk space.
   void forgetFile(previous).catch(() => {});
 }
