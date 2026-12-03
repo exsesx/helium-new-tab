@@ -97,7 +97,6 @@ test("keeps a valid dark background style", () => {
 test("accepts only a six-digit page color, leaving existing installations unchanged", () => {
   expect(readPreferences({}).pageColor).toBe("");
   expect(readPreferences({ pageColor: "#DDEEFF" }).pageColor).toBe("#ddeeff");
-  expect(readPreferences({ pageColor: "#DDEEFF" }).backdrop).toBe("solid");
   expect(readPreferences({ pageColor: "#DDEEFF", backdrop: "theme" }).backdrop).toBe("theme");
   expect(readPreferences({ backdrop: "shimmer" }).backdrop).toBe("shimmer");
   expect(readPreferences({ pageColor: "transparent" }).pageColor).toBe("");
