@@ -83,7 +83,8 @@ The **Chrome Web Store** workflow runs only when manually dispatched. Choose `ma
 at the time the run starts. Enter an existing release tag to build that version instead.
 Leave **publish** unchecked to upload without submitting for review.
 Selecting **publish** submits the item for review; approval and public availability
-remain controlled by Google. This workflow does not run on commits or tags automatically.
+remain controlled by Google. Select **status_only** to print the item's current store status
+without uploading anything. This workflow does not run on commits or tags automatically.
 
 Initial setup in your own Google account:
 
@@ -112,7 +113,8 @@ Initial setup in your own Google account:
 The uploader exchanges a signed service account JWT for a short-lived access token
 scoped to the Chrome Web Store API. It uses the official v2 API, waits for asynchronous
 upload completion, and stops on upload errors before attempting publication. It never
-logs private keys, tokens, or response bodies. Review the Developer Dashboard if it fails;
+logs private keys, tokens, or OAuth responses. When the store API refuses a request, the
+error includes Google's explanation. Review the Developer Dashboard if it fails;
 do not assume a failed or interrupted workflow means the upload or submission did not
 reach Google.
 
