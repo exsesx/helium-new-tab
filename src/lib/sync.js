@@ -33,6 +33,13 @@ export function mergeSynced(value, local) {
     result[key] = local[key];
   }
 
+  // shortcut: versions before 1.6.0 drop the background keys they do not know, so a copy
+  // without them keeps this device's background. Remove once no device runs 1.5.0 or older.
+  if (!("backdrop" in value)) {
+    result.backdrop = local.backdrop;
+    result.pageColor = local.pageColor;
+  }
+
   return result;
 }
 
