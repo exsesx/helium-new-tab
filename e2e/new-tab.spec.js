@@ -180,7 +180,7 @@ test("chooses a local wallpaper, paints it without app.js, and removes it across
   });
 });
 
-test("a photo larger than the screen is stored losslessly, sharp, and transparent", async ({
+test("a photo larger than the screen is stored at screen size, sharp, and transparent", async ({
   page,
 }) => {
   await page.goto("/");
@@ -213,19 +213,27 @@ test("a photo larger than the screen is stored losslessly, sharp, and transparen
     const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d");
     context.drawImage(bitmap, 0, 0);
     const middle = Math.round(bitmap.height / 2);
+    const block = context.getImageData(bitmap.width / 4 - 16, middle - 16, 32, 32).data;
+    const opaque = [0, 0, 0, 0];
+
+    for (let i = 0; i < block.length; i++) {
+      opaque[i % 4] += block[i] / (block.length / 4);
+    }
 
     return {
       width: bitmap.width,
       height: bitmap.height,
-      opaque: Array.from(context.getImageData(bitmap.width / 4, middle, 1, 1).data),
+      opaque: opaque.map(Math.round),
       transparent: context.getImageData((bitmap.width * 3) / 4, middle, 1, 1).data[3],
     };
   });
+
   expect(stored).toMatchObject({ width: screenSide, height: screenSide * 1.5, transparent: 0 });
 
-  // Resampling on the GPU may round a channel by one; compression adds nothing on top.
+  // Helium adds anti-fingerprinting noise to canvas reads, which can move even an average by
+  // a level or two, so this checks the colors survive rather than exact pixels.
   for (const [channel, expected] of [51, 102, 204, 255].entries()) {
-    expect(Math.abs(stored.opaque[channel] - expected)).toBeLessThanOrEqual(1);
+    expect(Math.abs(stored.opaque[channel] - expected)).toBeLessThanOrEqual(2);
   }
 
   // Half see-through, so black or white text depends on the appearance: keep the theme's.
