@@ -13,8 +13,9 @@ The extension makes no external network requests. Translations, images, scripts,
 and styles ship in the extension; custom fonts must already be installed on your device.
 
 If you choose a wallpaper, the extension stores a local copy in your browser profile
-and makes a small preview for startup. Still images are kept unchanged, including any
-embedded metadata. Animated images are saved as a single frame. Neither copy is synced.
+and makes a small preview for startup. Still images that fit your screen are kept unchanged,
+including any embedded metadata. Larger images are scaled to the screen, which drops their
+metadata. Animated images are saved as a single frame. Neither copy is synced.
 Switching to another background keeps the saved copy on this device; selecting **Personal photo**
 and choosing **Remove** deletes it. Background choices,
 including Shimmer and solid colors, sync with the other appearance settings.
