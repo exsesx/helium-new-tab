@@ -104,10 +104,10 @@ test("loads without errors or remote requests", async ({ page }) => {
 
 for (const [name, colorScheme, preferences, background] of [
   ["light device", "light", {}, "rgb(255, 255, 255)"],
-  ["dark device", "dark", {}, "rgb(30, 32, 32)"],
-  ["forced dark", "light", { theme: "dark" }, "rgb(30, 32, 32)"],
+  ["dark device", "dark", {}, "rgb(39, 41, 41)"],
+  ["forced dark", "light", { theme: "dark" }, "rgb(39, 41, 41)"],
   ["forced light", "dark", { theme: "light" }, "rgb(255, 255, 255)"],
-  ["Helium dark", "dark", { background: "helium" }, "rgb(59, 60, 60)"],
+  ["Blended dark", "dark", { background: "blend" }, "rgb(30, 32, 32)"],
 ]) {
   test(`paints the ${name} background`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });

@@ -13,7 +13,7 @@ export const fonts = {
 
 export const defaults = {
   theme: "system",
-  background: "blend",
+  background: "helium",
   backdrop: backdrops.theme,
   pageColor: "",
   language: "auto",

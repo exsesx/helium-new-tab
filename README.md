@@ -22,7 +22,7 @@ Disable or remove Helium New Tab on the extensions page to restore your previous
 
 ## Features
 
-- Automatic light and dark appearance, with manual overrides and a Blended or Helium dark background.
+- Automatic light and dark appearance, with manual overrides. The dark background follows Helium's own new tab page, or choose Blended to match the toolbar.
 - In **Customize → Background**, choose **Theme**, **Shimmer**, **Solid color**, or **Personal photo**. Shimmer
   follows your light or dark appearance. Its bands appear immediately; Prism's WebGL
   renderer adds a slow wave at the display's refresh rate when available, with Prism's
