@@ -61,20 +61,16 @@ jobs:
         env:
           RELEASE_TAG: ${{ inputs.tag }}
 
-      - name: Check out the uploader from the workflow revision
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-          path: .publisher
-          sparse-checkout: scripts/chrome-web-store.js
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
+      - name: Find the package
+        id: package
+        run: echo "zip=$(ls release/*.zip)" >> "$GITHUB_OUTPUT"
 
       - name: Upload package and optionally submit for review
-        run: bun .publisher/scripts/chrome-web-store.js
-        env:
-          CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
-          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
-          CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
-          CWS_PUBLISH: ${{ inputs.publish }}
-          CWS_STATUS_ONLY: ${{ inputs.status_only }}
+        uses: exsesx/chrome-web-store-action@v1
+        with:
+          zip: ${{ steps.package.outputs.zip }}
+          publish: ${{ inputs.publish }}
+          status-only: ${{ inputs.status_only }}
+          publisher-id: ${{ vars.CWS_PUBLISHER_ID }}
+          extension-id: ${{ vars.CWS_EXTENSION_ID }}
+          service-account-json: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}

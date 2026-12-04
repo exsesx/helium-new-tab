@@ -2,7 +2,7 @@
 
 ## Local checks and hooks
 
-Use Bun 1.4.2, as pinned in `.bun-version` and `package.json`.
+Use Bun 1.4.5, as pinned in `.bun-version` and `package.json`.
 Use Node 26 for developer tooling. CI installs the latest Node 26 release explicitly.
 Run `bun install --frozen-lockfile` after cloning. The `prepare` script automatically
 sets up [Husky](https://typicode.github.io/husky/get-started.html); no separate hook
@@ -108,10 +108,12 @@ Initial setup in your own Google account:
 6. Run the workflow from the updated branch, optionally supplying an existing release tag.
    Later uploads require a higher version; update `package.json` before uploading a
    new version. The package is built from the
-   selected branch commit or tag, while the uploader comes from the workflow revision so
+   selected branch commit or tag, while the upload step comes from the workflow revision so
    older tags use current authentication.
 
-The uploader exchanges a signed service account JWT for a short-lived access token
+The upload step is the shared
+[chrome-web-store-action](https://github.com/exsesx/chrome-web-store-action), pinned to `v1`
+and also used by `exsesx/alternate-tab`; fix uploader bugs in that repository. It exchanges a signed service account JWT for a short-lived access token
 scoped to the Chrome Web Store API. It uses the official v2 API, waits for asynchronous
 upload completion, and stops on upload errors before attempting publication. It never
 logs private keys, tokens, or OAuth responses. When the store API refuses a request, the
