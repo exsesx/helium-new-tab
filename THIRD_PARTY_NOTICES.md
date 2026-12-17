@@ -22,7 +22,7 @@ domain under the Unlicense included in [licenses/OGL-Unlicense.txt](licenses/OGL
 ## Bang catalog
 
 `src/data/bangs.json` is a snapshot of [Helium's published bang catalog](https://services.helium.imput.net/bangs.json),
-downloaded on 1 December 2026. Its generation timestamp is `2026-11-10T08:56:42.761Z`.
+downloaded on 17 December 2026. Its generation timestamp is `2026-12-15T09:04:05.969Z`.
 The catalog is Copyright (c) 2024 Kagi Search, 2026 imput, under the MIT license
 included in [licenses/bangs-MIT.txt](licenses/bangs-MIT.txt).
 

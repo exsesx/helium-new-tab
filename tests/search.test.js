@@ -56,6 +56,7 @@ test("catalog format flags preserve raw paths and the required space encoding", 
 test("bare bangs follow the catalog's home-page or search-page behavior", () => {
   expect(resolveBang("!yt").url).toBe("https://www.youtube.com/");
   expect(resolveBang("!gh").url).toBe("https://github.com/");
+  expect(resolveBang("!hypestat").url).toBe("https://hypestat.com/");
   expect(resolveBang("!hn").url).toBe("https://hn.algolia.com/?q=");
   expect(resolveBang("!zig").url).toBe("https://ziglang.org/documentation/master/std/#?");
 });
@@ -85,7 +86,7 @@ test("hostname bangs navigate valid names and fall back for invalid names", asyn
     siteOrigin: "",
   });
 
-  for (const query of ["!rtfd", "!rtfd two words", "!rtfd .", "!dauser", "!wpblog", "!hypestat"]) {
+  for (const query of ["!rtfd", "!rtfd two words", "!rtfd .", "!dauser", "!wpblog"]) {
     expect(await resolveSearchDestination(query)).toEqual({ query });
   }
 });
