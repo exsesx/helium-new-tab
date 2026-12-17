@@ -45,20 +45,22 @@ under the MIT license included in [licenses/tlds-MIT.txt](licenses/tlds-MIT.txt)
 Copyright 2026 The Helium Authors.
 
 - `src/assets/favicon-light.png` is Helium's native New Tab favicon.
-- `src/assets/favicon-dark.svg` embeds the same bitmap as a mask, tinted light gray.
-- `src/assets/extension-icon.svg` reproduces the Helium product-logo geometry with a neutral fill.
+- `src/assets/favicon-neutral.svg` uses that bitmap as a mask for a neutral gray tint.
+- `src/assets/tab-icon-32.png` is the rasterized asterisk used by both the manifest and the page.
+- `src/assets/extension-icon.svg` places the unchanged Helium brand mark in black on a Graphite tile.
 - `src/assets/extension-icon-*.png` are rasterizations of that SVG.
 - The inline logo in `src/index.html` uses Helium's brand-kit geometry with `currentColor`.
 
 Upstream references, inspected at revision `030abda45d9b7f719d3dcbbe570cf07fcc229fe2`:
 
 - [Native favicon](https://github.com/imputnet/helium/blob/030abda45d9b7f719d3dcbbe570cf07fcc229fe2/resources/favicons/favicon_ntp_32.png)
-- [Product logo](https://github.com/imputnet/helium/blob/030abda45d9b7f719d3dcbbe570cf07fcc229fe2/resources/branding/product_logo.icon)
 - [Upstream license](https://github.com/imputnet/helium/blob/030abda45d9b7f719d3dcbbe570cf07fcc229fe2/LICENSE)
 - [Brand kit](https://helium.computer/brand)
 
-Changes made on 21 September 2026: neutral recoloring, SVG mask wrapping, inline embedding,
-and rasterization at extension icon sizes. Editable sources and build instructions are
+Changes made on 21 September 2026: neutral recoloring, SVG mask wrapping and inline embedding.
+On 16 December 2026 the extension icon gained a separate silver frame.
+On 17 December 2026 the tab icon gained a single neutral tint for both themes.
+Editable sources and build instructions are
 included in the matching source release at
 [exsesx/helium-new-tab](https://github.com/exsesx/helium-new-tab).
 

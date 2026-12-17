@@ -28,7 +28,7 @@ export async function build() {
   await mkdir(`${root}dist/locales`, { recursive: true });
   await mkdir(`${root}dist/data`, { recursive: true });
 
-  // index.html is written below with both tab favicons embedded, so they need no copies.
+  // Only the rendered tab icon ships. Keep its source bitmap and mask out of dist.
   await cp(`${root}src/assets`, `${root}dist/assets`, {
     recursive: true,
     filter: (source) => !/\/favicon-[^/]+$/.test(source),
@@ -46,25 +46,7 @@ export async function build() {
     `${JSON.stringify({ ...manifest, version }, null, 2)}\n`,
   );
 
-  // Keep authored images in src/assets; embed only the tab icons in the page head.
-  let html = await Bun.file(`${root}src/index.html`).text();
-
-  for (const [name, type] of [
-    ["favicon-light.png", "image/png"],
-    ["favicon-dark.svg", "image/svg+xml"],
-  ]) {
-    const image = await Bun.file(`${root}src/assets/${name}`).arrayBuffer();
-    const data = Buffer.from(image).toString("base64");
-
-    const reference = `href="assets/${name}"`;
-
-    if (!html.includes(reference)) {
-      throw new Error(`index.html no longer references assets/${name}`);
-    }
-
-    html = html.replace(reference, `href="data:${type};base64,${data}"`);
-  }
-
+  const html = await Bun.file(`${root}src/index.html`).text();
   await Bun.write(`${root}dist/index.html`, html);
 
   for (const [language, messages] of catalogs) {

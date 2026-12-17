@@ -59,8 +59,8 @@ Disable or remove Helium New Tab on the extensions page to restore your previous
   Required permissions are `search` and `storage`, neither of which shows an install warning.
   Service icons ask for the optional `favicon` permission when you turn them on.
 
-The favicon follows the browser's light or dark appearance. The page appearance can
-be overridden separately. Custom browser theme palettes are not detected automatically.
+The tab keeps Helium's unframed asterisk in the same neutral gray in both themes.
+You can change the page appearance separately. Custom browser theme palettes are not detected automatically.
 
 The search field resolves bangs locally using [Helium's bang catalog](https://services.helium.imput.net/bangs.json),
 with a bundled snapshot that works offline.
@@ -98,7 +98,7 @@ src/                       # Everything that ships: edit here
   app.js                   # Search, clock, preferences, language switching
   bootstrap.js             # Synchronous title, appearance, font and page-text startup
   style.css                # New-tab page styles
-  assets/                  # Tab favicons, extension SVG and raster icon sizes
+  assets/                  # Tab icon sources, extension SVG and raster icon sizes
   lib/                     # Preferences, font, search and date/time logic
   settings/                # Drawer markup, styles and handlers loaded on first open
   i18n/                    # Language matching and translation loader
@@ -112,13 +112,23 @@ dist/                      # Entirely generated; do not edit
 
 `bun run build` deletes and regenerates `dist/`. Its assets directory contains copied images plus compiled JavaScript. It is ignored by Git, linting, and formatting. Only the generated `dist/` directory is needed for installation; rebuild it after a fresh checkout.
 
-The extension icon source is `src/assets/extension-icon.svg`. Its PNG sizes are checked in so normal builds need no image tools. After editing the SVG, regenerate them with [librsvg](https://gitlab.gnome.org/GNOME/librsvg)'s `rsvg-convert`:
+The toolbar, extension manager and store use Helium's black asterisk on a silver Graphite tile. The toolbar action stays disabled. The page logo and tab icon are separate assets.
+
+Before the page loads, [Chromium picks a manifest icon for the tab](https://github.com/chromium/chromium/blob/main/chrome/browser/extensions/extension_url_overrides.cc#L609-L626). The manifest and the page both point to `assets/tab-icon-32.png` so the asterisk stays the same on 1× and 2× displays. Keep the 16 px tile in `action.default_icon` only. The tab icon preserves Helium's native alpha mask and uses `#858585` for contrast on both light and dark tabs.
+
+Normal builds use the checked-in PNGs. Regenerate them from the SVGs with [librsvg](https://gitlab.gnome.org/GNOME/librsvg) when the artwork changes.
 
 ```sh
-for size in 16 32 48 96 128 256; do
+rsvg-convert -w 32 -h 32 -o src/assets/tab-icon-32.png src/assets/favicon-neutral.svg
+
+for size in 16 32 48 96 256; do
   rsvg-convert -w "$size" -h "$size" \
     -o "src/assets/extension-icon-$size.png" src/assets/extension-icon.svg
 done
+
+# Center 96 px of artwork on the store icon’s transparent 128 px canvas.
+rsvg-convert -w 96 -h 96 --page-width 128 --page-height 128 --left=16 --top=16 \
+  -o src/assets/extension-icon-128.png src/assets/extension-icon.svg
 ```
 
 - `bun run build`: validate translation coverage, then compile/copy all sources.
@@ -147,7 +157,7 @@ The localhost preview uses DuckDuckGo and cannot verify native browser integrati
 - Confirm the extension opens as the new-tab page and the address bar keeps initial focus.
 - Submit a sample query through the page and confirm it uses the browser's default search
   provider. Check direct navigation with `https://example.com`.
-- Check the tab title and favicon in light and dark browser appearance, including on a fresh tab.
+- Check that the tab title loads and the asterisk keeps its shape and tint from startup in both browser themes.
 - Change appearance, language, clock, and font preferences; open another new tab and confirm
   they persist without a flash of the default settings.
 - Check Ctrl or Cmd+Enter opens searches, bangs, and addresses in a background tab,
