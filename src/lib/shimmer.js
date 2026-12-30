@@ -89,7 +89,15 @@ export function startShimmer(onContextLost, { intro = false } = {}) {
     onContextLost();
   }
 
-  resize();
+  try {
+    resize();
+  } catch {
+    stop();
+
+    return;
+  }
+
+  canvas.dataset.ready = "";
 
   if (introAnimation) {
     canvas.style.opacity = "0";

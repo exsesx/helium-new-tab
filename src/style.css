@@ -1,8 +1,9 @@
 :root,
 :root[data-color-ink="dark"]:not([data-wallpaper]) #search-form {
-  --shimmer-base: #f4f7ff;
   --solid-default: #dbe4ff;
+  --shimmer-base: #f4f7ff;
   --shimmer-band: #acbbff;
+  --shimmer-alpha: 0.35;
   --text: #292b2b;
   --secondary: #555858;
   --muted: #666969;
@@ -27,9 +28,10 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --shimmer-base: #151932;
     --solid-default: #242c48;
+    --shimmer-base: #151932;
     --shimmer-band: #2d3c7f;
+    --shimmer-alpha: 0.7;
     --text: #e3e5e5;
     --secondary: #c3c6c6;
     --muted: #acb0b0;
@@ -51,9 +53,10 @@
 
 :root[data-theme="dark"],
 :root[data-color-ink="light"]:not([data-wallpaper]) #search-form {
-  --shimmer-base: #151932;
   --solid-default: #242c48;
+  --shimmer-base: #151932;
   --shimmer-band: #2d3c7f;
+  --shimmer-alpha: 0.7;
   --text: #e3e5e5;
   --secondary: #c3c6c6;
   --muted: #acb0b0;
@@ -91,26 +94,29 @@ body {
 }
 
 @media (forced-colors: none) {
-  :root[data-backdrop="shimmer"]:not([data-wallpaper]) {
-    background-color: var(--shimmer-base);
-  }
-
   :root[data-backdrop="shimmer"]:not([data-wallpaper]) body {
     isolation: isolate;
-    background: var(--shimmer-base);
+    background: var(--shimmer-surface);
   }
 
-  :root[data-backdrop="shimmer"]:not([data-wallpaper]) body::before {
+  /* Keep the fallback opaque above Prism's translucent canvas until its first draw. */
+  :root[data-backdrop="shimmer"]:not([data-wallpaper], [data-shimmer-intro]) body::before {
+    --strength: calc(var(--shimmer-alpha) * 100%);
+    --low: color-mix(in srgb, var(--shimmer-base) var(--strength), var(--shimmer-surface));
+    --high: color-mix(in srgb, var(--shimmer-band) var(--strength), var(--shimmer-surface));
     content: "";
     position: fixed;
-    inset: -6% 0;
+    inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: linear-gradient(126deg, transparent 10%, var(--shimmer-band) 51%, transparent 92%) 0
-      0 / clamp(76px, 8vw, 116px) 100% repeat-x;
-    --shimmer-mask: linear-gradient(125deg, #000b 8%, #0005 32%, #000 68%, #0007);
-    -webkit-mask-image: var(--shimmer-mask);
-    mask-image: var(--shimmer-mask);
+    /* Match Prism's target stripe width and vertical span, rounding to whole stripes. */
+    background: linear-gradient(145deg, var(--low) 14%, var(--high) 50%, var(--low) 96%) 0 center /
+      110px 170% round no-repeat;
+  }
+
+  :root[data-backdrop="shimmer"] body:has(> #shimmer[data-ready])::before {
+    opacity: 0;
+    transition: opacity 180ms ease;
   }
 
   :root[data-backdrop="shimmer"]:not([data-wallpaper])
@@ -124,7 +130,7 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: -1;
+  z-index: -2;
   pointer-events: none;
 }
 
@@ -741,7 +747,6 @@ kbd {
 
 /* Helium Prism's Shimmer settings, read by its renderer from the canvas. */
 #shimmer {
-  --shimmer-alpha: 0.35;
   --shimmer-grain-alpha: 0.15;
   --shimmer-grain-luminance: 220;
   --shimmer-grain-contrast: 34;
@@ -755,7 +760,6 @@ kbd {
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) #shimmer {
-    --shimmer-alpha: 0.7;
     --shimmer-grain-luminance: 144;
     --shimmer-grain-contrast: 64;
     --shimmer-grain-saturation: 32;
@@ -765,37 +769,9 @@ kbd {
 }
 
 :root[data-theme="dark"] #shimmer {
-  --shimmer-alpha: 0.7;
   --shimmer-grain-luminance: 144;
   --shimmer-grain-contrast: 64;
   --shimmer-grain-saturation: 32;
   --shimmer-intro-alpha: 1;
   --shimmer-speed-up-shine-boost: 0.15;
-}
-
-:root[data-backdrop="shimmer"]:not([data-wallpaper]):is([data-shimmer-intro], :has(#shimmer)) body {
-  background: #fbfcff;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root[data-backdrop="shimmer"]:not([data-theme="light"], [data-wallpaper]):is(
-      [data-shimmer-intro],
-      :has(#shimmer)
-    )
-    body {
-    background: #0e1123;
-  }
-}
-
-:root[data-theme="dark"][data-backdrop="shimmer"]:not([data-wallpaper]):is(
-    [data-shimmer-intro],
-    :has(#shimmer)
-  )
-  body {
-  background: #0e1123;
-}
-
-:root[data-backdrop="shimmer"]:not([data-wallpaper]):is([data-shimmer-intro], :has(#shimmer))
-  body::before {
-  content: none;
 }
