@@ -47,6 +47,8 @@
   "backgroundHelium": "Helium",
   "darkBackground": "Tmavé pozadí",
   "typeToSearch": "Psaním kdekoli spustit hledání",
+  "bangSuggestions": "Návrhy zkratek s !",
+  "off": "Vypnuto",
   "typeToSearchHelp": "Text napsaný na této stránce jde rovnou do pole hledání. Když je vypnuto, nejdřív stiskněte /.",
   "showServiceIcons": "Zobrazovat ikony služeb",
   "serviceIconsHelp": "Používá ikony webů již uložené v prohlížeči, ve vyhledávacím poli a u připnutých webů. Nic se nestahuje. Po zapnutí se zobrazí žádost o oprávnění je číst.",

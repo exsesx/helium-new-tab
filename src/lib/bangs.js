@@ -1,3 +1,5 @@
+import { defaults } from "./model.js";
+
 const flags = { openBasePath: 1, encodeQuery: 4, spaceToPlus: 8 };
 const defaultFormat = flags.openBasePath | flags.encodeQuery | flags.spaceToPlus;
 
@@ -6,8 +8,23 @@ export function compactCatalog(entries) {
   return entries.map(({ s, ts, u, f }) => (f === undefined ? { s, ts, u } : { s, ts, u, f }));
 }
 
+// Match up to the caret, but replace the whole token, including any suffix to its right.
+export function editedBang(value, caret) {
+  const match = /(?:^|\s)!(\S*)$/u.exec(value.slice(0, caret));
+
+  if (!match) {
+    return null;
+  }
+
+  const prefix = match[1];
+  const suffix = /^\S*/u.exec(value.slice(caret))[0];
+
+  return { prefix, start: caret - prefix.length - 1, end: caret + suffix.length };
+}
+
 export function createBangResolver(catalog) {
   const bangs = new Map();
+  let aliases;
 
   for (const entry of catalog) {
     for (const trigger of entry.ts) {
@@ -17,7 +34,7 @@ export function createBangResolver(catalog) {
     }
   }
 
-  return function resolveBang(text) {
+  function resolveBang(text) {
     const match = /(?:^|\s)!(\S+)/u.exec(text);
     const entry = match && bangs.get(match[1].toLowerCase());
 
@@ -77,5 +94,34 @@ export function createBangResolver(catalog) {
     }
 
     return null;
-  };
+  }
+
+  function suggestBangs(prefix, limit = defaults.bangSuggestionLimit) {
+    if (limit === 0) {
+      return [];
+    }
+
+    // Among prefixes, the exact match is always shortest. Ties keep catalog order.
+    aliases ??= [...bangs.keys()].sort((a, b) => a.length - b.length);
+    const needle = prefix.toLowerCase();
+    const matches = [];
+
+    for (const alias of aliases) {
+      if (!alias.startsWith(needle)) {
+        continue;
+      }
+
+      const service = bangs.get(alias).s;
+      const siteOrigin = resolveBang(`!${alias}`)?.siteOrigin ?? "";
+      matches.push({ alias, service, siteOrigin });
+
+      if (matches.length === limit) {
+        break;
+      }
+    }
+
+    return matches;
+  }
+
+  return { resolveBang, suggestBangs };
 }

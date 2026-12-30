@@ -47,6 +47,8 @@
   "backgroundHelium": "Helium",
   "darkBackground": "Ciemne tło",
   "typeToSearch": "Pisz w dowolnym miejscu, aby wyszukać",
+  "bangSuggestions": "Podpowiedzi skrótów z !",
+  "off": "Wyłączone",
   "typeToSearchHelp": "Tekst wpisany na tej stronie trafia prosto do pola wyszukiwania. Po wyłączeniu najpierw naciśnij /.",
   "showServiceIcons": "Pokazuj ikony serwisów",
   "serviceIconsHelp": "Używa ikon witryn zapisanych już w przeglądarce — w polu wyszukiwania i przy przypiętych witrynach. Nic nie jest pobierane. Włączenie wymaga zgody na ich odczyt.",

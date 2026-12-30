@@ -662,13 +662,25 @@ test("typing on the page types into search", async ({ page }) => {
   await expect(page.locator("#search")).toHaveValue("abcd");
 });
 
-test("typing into search updates the recognized bang service", async ({ page }) => {
+test("suggestions and search share one local catalog from the first bang", async ({ page }) => {
+  const requests = [];
+  const catalogs = () => requests.filter((url) => url.pathname === "/data/bangs.json");
+  page.on("request", (request) => requests.push(new URL(request.url())));
+
   await page.goto("/");
+  await page.keyboard.type("music ");
 
-  await page.keyboard.type("!yt music");
+  expect(catalogs()).toHaveLength(0);
 
-  await expect(page.locator("#search")).toHaveValue("!yt music");
+  await page.keyboard.type("!");
+
+  await expect(page.getByRole("listbox")).toBeVisible();
+
+  await page.keyboard.type("yt");
+
   await expect(page.locator("#search-service")).toHaveText("YouTube");
+  expect(catalogs()).toHaveLength(1);
+  expect(requests.every((url) => url.origin === new URL(page.url()).origin)).toBe(true);
 });
 
 test("typing while a button has focus types into search", async ({ page }) => {
@@ -769,6 +781,213 @@ test("names the recognized bang service before the query", async ({ page }) => {
   await expect(search).toHaveAccessibleDescription("");
 });
 
+test("turning off suggestions syncs and keeps bang previews and submission", async ({ page }) => {
+  await delaySyncReads(page, {});
+  await page.goto("/");
+  await releaseSyncReads(page);
+  await page.getByRole("button", { name: "Customize" }).click();
+  await page.locator("#search-settings > summary").click();
+  const limit = page.getByLabel("Bang suggestions");
+
+  await expect(limit).toHaveValue("5");
+
+  await limit.selectOption({ label: "Off" });
+
+  expect(
+    await page.evaluate((key) => window.syncData[key].bangSuggestionLimit, PREFERENCES_KEY),
+  ).toBe(0);
+
+  await page.reload();
+  const search = page.getByRole("textbox", { name: "Search or type a URL" });
+  await search.fill("music !yt");
+
+  await expect(search).toHaveAccessibleDescription("YouTube");
+  await expect(page.getByRole("listbox")).toBeHidden();
+
+  const request = page.waitForRequest((request) => request.isNavigationRequest());
+  await search.press("Enter");
+
+  expect((await request).url()).toBe("https://www.youtube.com/results?search_query=music");
+});
+
+test("synced limits update or dismiss suggestions during an edit", async ({ page }) => {
+  await delaySyncReads(page, {});
+  await page.goto("/");
+  await releaseSyncReads(page);
+  const search = page.locator("#search");
+  const options = page.getByRole("option");
+
+  await search.fill("!yo");
+
+  await expect(options).toHaveCount(5);
+
+  await sendSyncChange(page, PREFERENCES_KEY, { bangSuggestionLimit: 8 });
+
+  await expect(options).toHaveCount(8);
+
+  await search.press("ArrowDown");
+  await sendSyncChange(page, PREFERENCES_KEY, { bangSuggestionLimit: 0 });
+
+  await expect(search).toHaveRole("textbox");
+  await expect(search).not.toHaveAttribute("aria-activedescendant");
+  await expect(options).toHaveCount(0);
+
+  await sendSyncChange(page, PREFERENCES_KEY, { bangSuggestionLimit: 3 });
+
+  await expect(options).toHaveCount(3);
+  await expect(search).toHaveValue("!yo");
+});
+
+test("suggestions use only cached icons when service icons are enabled", async ({ page }) => {
+  const origins = [];
+  await page.addInitScript(() => {
+    window.chrome ??= {};
+    window.chrome.runtime = { getURL: (path) => new URL(path, location.origin).href };
+    window.chrome.permissions = { request: async () => true, contains: async () => true };
+  });
+
+  await page.route("**/_favicon/**", (route) => {
+    const origin = new URL(route.request().url()).searchParams.get("pageUrl");
+    origins.push(origin);
+
+    if (origin === "https://www.youtube.com") {
+      return route.fulfill({ path: "src/assets/tab-icon-32.png" });
+    }
+
+    return route.fulfill({ body: "generic" });
+  });
+
+  await page.goto("/");
+  const search = page.getByRole("combobox");
+
+  await search.fill("private query !yo");
+
+  await expect(page.getByRole("listbox")).toBeVisible();
+  expect(origins).toEqual([]);
+
+  await savePreferences(page, { showServiceIcons: true });
+  await page.reload();
+  await search.fill("private query !yo");
+
+  const youtube = page.getByRole("option", { name: "!you YouTube", exact: true });
+  await expect(youtube.locator("img")).toBeVisible();
+  await expect(page.locator("#bang-suggestions img")).toHaveCount(1);
+  expect(origins.every((origin) => new URL(origin).origin === origin)).toBe(true);
+});
+
+test("Enter completes the active suggestion without submitting", async ({ page }) => {
+  await page.goto("/");
+  const search = page.getByRole("combobox");
+
+  await search.fill("music !YO");
+
+  await expect(search).toHaveAttribute("aria-expanded", "true");
+
+  await search.press("ArrowDown");
+  await search.press("ArrowDown");
+
+  const selected = page.getByRole("option", { selected: true });
+  await expect(selected).toHaveAccessibleName("!you YouTube");
+  await expect(search).toHaveAttribute("aria-activedescendant", await selected.getAttribute("id"));
+  await expect(search).toHaveValue("music !YO");
+
+  await search.press("Enter");
+
+  await expect(search).toHaveValue("music !you");
+  await expect(search).toHaveAccessibleDescription("YouTube");
+  await expect(search).toBeFocused();
+  await expect(search).toHaveAttribute("aria-expanded", "false");
+});
+
+test("Tab completes the first alias and Escape dismisses before blurring", async ({ page }) => {
+  await page.goto("/");
+  const search = page.getByRole("combobox");
+  const list = page.getByRole("listbox");
+
+  await search.fill("!youtub");
+  await list.waitFor();
+  await search.press("Tab");
+
+  await expect(search).toHaveValue("!youtube");
+  await expect(list).toBeHidden();
+
+  await search.press("Backspace");
+  await list.waitFor();
+  await search.press("ArrowDown");
+  await search.press("Escape");
+
+  await expect(search).toBeFocused();
+  await expect(search).not.toHaveAttribute("aria-activedescendant");
+  await expect(list).toBeHidden();
+
+  await search.press("Escape");
+
+  await expect(search).not.toBeFocused();
+});
+
+test("clicking a suggestion is undoable and replaces only the edited bang", async ({ page }) => {
+  await page.goto("/");
+  const search = page.getByRole("combobox");
+  const caret = "!gh  quiet !yo".length;
+
+  await search.fill("!gh  quiet !yoxx   music");
+  await search.evaluate((input, offset) => input.setSelectionRange(offset, offset), caret);
+  await page.getByRole("option", { name: "!you YouTube", exact: true }).click();
+
+  await expect(search).toHaveValue("!gh  quiet !you   music");
+  await expect(search).toBeFocused();
+  expect(await search.evaluate((input) => input.selectionStart)).toBe(caret + 1);
+
+  await search.press("ControlOrMeta+z");
+
+  await expect(search).toHaveValue("!gh  quiet !yoxx   music");
+
+  await search.press("ControlOrMeta+Shift+z");
+
+  await expect(search).toHaveValue("!gh  quiet !you   music");
+});
+
+test("narrow layouts show distinct aliases and scroll back to the best match", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 360 });
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.goto("/");
+  const search = page.getByRole("combobox");
+  const options = page.getByRole("option");
+  const aliases = options.locator("span:first-of-type");
+
+  await search.fill("!britannicaschool");
+
+  await expect(aliases).toHaveCount(3);
+  expect(
+    await aliases.evaluateAll((items) =>
+      items.every((item) => item.scrollWidth <= item.clientWidth),
+    ),
+  ).toBe(true);
+
+  await search.press("ArrowUp");
+
+  await expect(options.last()).toBeInViewport({ ratio: 1 });
+
+  await search.press("Backspace");
+
+  await expect(options.first()).toBeInViewport({ ratio: 1 });
+  await expect(search).not.toHaveAttribute("aria-activedescendant");
+});
+
+test("Enter with suggestions open and no selection submits the original query", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const search = page.getByRole("combobox");
+  await search.fill("quiet music !youtub");
+  await expect(page.getByRole("listbox")).toBeVisible();
+
+  const request = page.waitForRequest((request) => request.isNavigationRequest());
+  await search.press("Enter");
+
+  expect((await request).url()).toBe("https://duckduckgo.com/?q=quiet%20music%20!youtub");
+});
+
 for (const [input, destination] of [
   ["example.com", "https://example.com/"],
   ["localhost:9", "http://localhost:9/"],
@@ -802,7 +1021,9 @@ for (const [modifier, name] of [
     await routeRemote(context);
     await page.goto("/");
 
-    await page.locator("#search").fill("!yt quiet music");
+    await page.locator("#search").fill("quiet music !yt");
+    await expect(page.getByRole("listbox")).toBeVisible();
+
     const opened = context.waitForEvent("page");
     await page.locator("#search").press(`${modifier}+Enter`);
 

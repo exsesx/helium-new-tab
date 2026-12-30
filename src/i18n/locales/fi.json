@@ -47,6 +47,8 @@
   "backgroundHelium": "Helium",
   "darkBackground": "Tumma tausta",
   "typeToSearch": "Hae kirjoittamalla missä tahansa",
+  "bangSuggestions": "Bang-ehdotukset",
+  "off": "Pois käytöstä",
   "typeToSearchHelp": "Sivulla kirjoitettu teksti menee suoraan hakukenttään. Kun asetus on pois päältä, paina ensin /.",
   "showServiceIcons": "Näytä palveluiden kuvakkeet",
   "serviceIconsHelp": "Käyttää selaimeen jo tallennettuja sivustojen kuvakkeita hakukentässä ja kiinnitetyissä sivustoissa. Mitään ei ladata. Käyttöön otettaessa pyydetään lupa lukea ne.",

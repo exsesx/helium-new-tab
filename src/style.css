@@ -292,6 +292,7 @@ h1 {
 }
 
 #search-form {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -372,11 +373,13 @@ h1 {
 }
 
 .search-favicon.is-light,
+.bang-favicon.is-light,
 .site-favicon.is-light {
   filter: var(--light-icon-filter);
 }
 
 .search-favicon.is-dark,
+.bang-favicon.is-dark,
 .site-favicon.is-dark {
   filter: var(--dark-icon-filter);
 }
@@ -451,6 +454,111 @@ h1 {
 
 .search-submit:hover {
   background: var(--border);
+}
+
+#search-form:has(#bang-suggestions:not([hidden])) + .clock-block,
+.pinned-site.is-covered {
+  visibility: hidden;
+}
+
+#bang-suggestions {
+  --option-height: 44px;
+  /* Below the 25svh top padding, reserve space for the logo, search and footer. */
+  --available-height: max(36svh, 75svh - 220px);
+  position: absolute;
+  z-index: 1;
+  inset-inline: -1px;
+  top: calc(100% + 8px);
+  max-height: max(102px, var(--available-height));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 6px;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--search-focus-bg);
+  color: var(--text);
+  box-shadow: 0 6px 20px #0002;
+  text-align: start;
+  font: 15px/1.4 var(--search-font, var(--interface-font, system-ui));
+}
+
+/* Fit whole rows plus the list's padding and border. */
+@supports (height: round(down, 1px, 1px)) {
+  #bang-suggestions {
+    max-height: max(
+      102px,
+      round(down, var(--available-height) - 14px, var(--option-height)) + 14px
+    );
+  }
+}
+
+#bang-suggestions li {
+  position: relative;
+  display: grid;
+  grid-template-columns: min(8em, 40%) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-height: var(--option-height);
+  padding-inline: 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#bang-suggestions span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#bang-suggestions span:first-of-type {
+  color: var(--accent);
+}
+
+@media (max-width: 480px) {
+  #bang-suggestions li {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 0;
+    line-height: 18px;
+  }
+
+  #bang-suggestions span:last-child {
+    font-size: 13px;
+  }
+}
+
+#bang-suggestions.with-icons li {
+  padding-inline-start: 42px;
+}
+
+.bang-favicon {
+  position: absolute;
+  inset-inline-start: 12px;
+  width: 20px;
+  height: 20px;
+  border-radius: 25%;
+  object-fit: contain;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #bang-suggestions [aria-selected="false"]:hover {
+    background: var(--search-bg);
+  }
+}
+
+#bang-suggestions [aria-selected="true"] {
+  background: color-mix(in srgb, var(--search-focus-ring) 14%, var(--search-focus-bg));
+  outline: 2px solid var(--search-focus-ring);
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  #bang-suggestions [aria-selected="true"] {
+    outline-color: Highlight;
+  }
 }
 
 /* A slight press confirms the click without moving anything around it. */

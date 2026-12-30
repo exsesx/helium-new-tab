@@ -47,6 +47,8 @@
   "backgroundHelium": "Helium",
   "darkBackground": "Donkere achtergrond",
   "typeToSearch": "Overal typen om te zoeken",
+  "bangSuggestions": "Bang-suggesties",
+  "off": "Uit",
   "typeToSearchHelp": "Wat je op deze pagina typt, komt direct in het zoekveld. Als dit uit staat, druk je eerst op /.",
   "showServiceIcons": "Dienstpictogrammen tonen",
   "serviceIconsHelp": "Gebruikt websitepictogrammen die al in je browser zijn opgeslagen, in het zoekveld en voor vastgezette websites. Er wordt niets gedownload. Bij inschakelen wordt toestemming gevraagd om ze te lezen.",

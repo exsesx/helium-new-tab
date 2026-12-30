@@ -1,9 +1,52 @@
 import { expect, test } from "bun:test";
 import { resolveSearchDestination } from "../src/lib/search.js";
 import catalog from "../src/data/bangs.json";
-import { compactCatalog, createBangResolver } from "../src/lib/bangs.js";
+import { compactCatalog, createBangResolver, editedBang } from "../src/lib/bangs.js";
 
-const resolveBang = createBangResolver(catalog);
+const { resolveBang, suggestBangs } = createBangResolver(catalog);
+
+test("finds the bang being edited, including the rest of the alias after the caret", () => {
+  expect(editedBang("!", 1)).toEqual({ prefix: "", start: 0, end: 1 });
+  expect(editedBang("!gh  !YOu music", 8)).toEqual({ prefix: "YO", start: 5, end: 9 });
+  expect(editedBang("music !yt", 9)).toEqual({ prefix: "yt", start: 6, end: 9 });
+
+  expect(editedBang("wow!yo", 6)).toBeNull();
+  expect(editedBang("!yo music", 4)).toBeNull();
+  expect(editedBang("music !yo", 6)).toBeNull();
+  expect(editedBang("https://example.com/!yo", 23)).toBeNull();
+});
+
+test("suggestions rank the exact alias first, then shortest prefixes in catalog order", () => {
+  const { suggestBangs: suggest } = createBangResolver([
+    { s: "Other", ts: ["xy", "yellow"], u: "https://other.example/?q={searchTerms}" },
+    { s: "First", ts: ["yabc", "yz", "Y"], u: "https://first.example/?q={searchTerms}" },
+    { s: "Second", ts: ["ya", "Yz", "yac"], u: "https://second.example/?q={searchTerms}" },
+  ]);
+
+  const matches = suggest("Y");
+
+  expect(matches.map(({ alias }) => alias)).toEqual(["y", "yz", "ya", "yac", "yabc"]);
+  expect(matches[1]).toEqual({
+    alias: "yz",
+    service: "First",
+    siteOrigin: "https://first.example",
+  });
+  expect(suggest("y")).toEqual(matches);
+  expect(suggest("other")).toEqual([]);
+});
+
+test("bundled suggestions include YouTube for !yo and omit query-derived icon origins", () => {
+  expect(suggestBangs("")).toHaveLength(5);
+
+  expect(suggestBangs("yo").slice(0, 2)).toMatchObject([
+    { alias: "yo", service: "YoChicago" },
+    { alias: "you", service: "YouTube", siteOrigin: "https://www.youtube.com" },
+  ]);
+
+  expect(suggestBangs("rtfd")[0].siteOrigin).toBe("");
+
+  expect(suggestBangs("unknown-bang-8294")).toEqual([]);
+});
 
 test("service icons use only a recognized site origin, never query terms", () => {
   expect(resolveBang("!yt private query").siteOrigin).toBe("https://www.youtube.com");
@@ -122,7 +165,7 @@ test("bundled entries retain valid names, aliases, formats and safe destinations
 
 test("the compact catalog keeps every field the resolver reads", () => {
   const compact = compactCatalog(catalog);
-  const resolveCompact = createBangResolver(compact);
+  const { resolveBang: resolveCompact } = createBangResolver(compact);
 
   expect(
     compact.every((entry) =>

@@ -47,6 +47,8 @@
   "backgroundHelium": "Helium",
   "darkBackground": "Tamsus fonas",
   "typeToSearch": "Rašykite bet kur, kad ieškotumėte",
+  "bangSuggestions": "Komandų su ! pasiūlymai",
+  "off": "Išjungta",
   "typeToSearchHelp": "Šiame puslapyje įvestas tekstas patenka tiesiai į paieškos lauką. Išjungus pirmiausia paspauskite /.",
   "showServiceIcons": "Rodyti paslaugų piktogramas",
   "serviceIconsHelp": "Naudoja naršyklėje jau išsaugotas svetainių piktogramas paieškos lauke ir prisegtoms svetainėms. Niekas neatsisiunčiama. Įjungus prašoma leidimo jas skaityti.",

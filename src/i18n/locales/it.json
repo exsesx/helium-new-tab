@@ -47,6 +47,8 @@
   "backgroundHelium": "Helium",
   "darkBackground": "Sfondo scuro",
   "typeToSearch": "Digita ovunque per cercare",
+  "bangSuggestions": "Suggerimenti per i bang",
+  "off": "Disattivati",
   "typeToSearchHelp": "Ciò che digiti in questa pagina va direttamente nel campo di ricerca. Se è disattivata, premi prima /.",
   "showServiceIcons": "Mostra le icone dei servizi",
   "serviceIconsHelp": "Usa le icone dei siti già salvate nel browser, nel campo di ricerca e per i siti fissati. Non viene scaricato nulla. Attivandola viene chiesto il permesso di leggerle.",
