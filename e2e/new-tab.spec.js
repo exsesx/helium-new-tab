@@ -175,6 +175,7 @@ test("chooses a local wallpaper, paints it without app.js, and removes it across
   });
   await second.emulateMedia({ reducedMotion: "reduce" });
   await expect(second.locator("#shimmer")).toHaveCount(0);
+  await expect(second.locator("body")).toHaveCSS("opacity", "1", { pseudo: "before" });
   await expect(second.locator("body")).toHaveCSS("background-image", /linear-gradient/, {
     pseudo: "before",
   });
@@ -272,6 +273,31 @@ test("an AVIF photo that fits the screen keeps its original bytes", async ({ pag
   await expect(page.locator("html")).toHaveAttribute("data-photo-ink", "light");
 });
 
+test("saved Shimmer fades out the static bands when WebGL starts", async ({ page }) => {
+  await savePreferences(page, { backdrop: "shimmer" });
+
+  const canRender = await page.evaluate(() =>
+    Boolean(
+      document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }),
+    ),
+  );
+  test.skip(!canRender, "Shimmer requires WebGL2 without a major performance caveat");
+
+  await page.addInitScript(() => {
+    document.addEventListener("transitionend", ({ target, pseudoElement, propertyName }) => {
+      if (target === document.body && pseudoElement === "::before" && propertyName === "opacity") {
+        window.shimmerFaded = true;
+      }
+    });
+  });
+
+  await page.reload();
+
+  await expect(page.locator("#shimmer")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.shimmerFaded)).toBe(true);
+  await expect(page.locator("body")).toHaveCSS("opacity", "0", { pseudo: "before" });
+});
+
 test("Shimmer keeps its static bands if WebGL is unavailable", async ({ page }) => {
   await page.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext;
@@ -291,6 +317,7 @@ test("Shimmer keeps its static bands if WebGL is unavailable", async ({ page }) 
   await page.getByRole("radio", { name: "Shimmer" }).check();
   await expect.poll(() => page.evaluate(() => window.shimmerAttempts)).toBe(1);
   await expect(page.locator("html")).not.toHaveAttribute("data-shimmer-intro");
+  await expect(page.locator("body")).toHaveCSS("opacity", "1", { pseudo: "before" });
   await expect(page.locator("body")).toHaveCSS("background-image", /linear-gradient/, {
     pseudo: "before",
   });

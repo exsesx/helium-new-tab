@@ -9,6 +9,7 @@
         color-scheme: light;
         --dark-bg: #272929;
         --bg: #fff;
+        --shimmer-surface: #fbfcff;
         background: var(--bg);
       }
 
@@ -16,16 +17,24 @@
         :root:not([data-theme="light"]) {
           color-scheme: dark;
           --bg: var(--dark-bg);
+          --shimmer-surface: #0e1123;
         }
       }
 
       :root[data-theme="dark"] {
         color-scheme: dark;
         --bg: var(--dark-bg);
+        --shimmer-surface: #0e1123;
       }
 
       :root[data-background="blend"] {
         --dark-bg: #1e2020;
+      }
+
+      @media (forced-colors: none) {
+        :root[data-backdrop="shimmer"]:not([data-wallpaper]) {
+          background-color: var(--shimmer-surface);
+        }
       }
 
       :root[data-color-ink] {
