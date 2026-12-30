@@ -1,3 +1,4 @@
+import { createBangSuggestions } from "./bang-suggestions.js";
 import { resolveSearchDestination } from "./search.js";
 import { createSearchIcon } from "./search-icon.js";
 import { SEARCH_KEY_ACTIONS, searchKeyAction } from "./search-keys.js";
@@ -16,12 +17,52 @@ export function createSearchForm({ form, input, icon, service, getPreferences, o
   const submitButton = form.querySelector('[type="submit"]');
   const nativeSearch = typeof chrome !== "undefined" && typeof chrome.search?.query === "function";
   const showSearchIcon = createSearchIcon(icon, markIconTone);
+  const list = form.querySelector('[role="listbox"]');
+  let suggestions;
+  let suggestionLimit;
   let revision = 0;
 
-  async function updatePreview() {
+  function configureSuggestions(limit) {
+    suggestions?.destroy();
+    suggestions = undefined;
+    suggestionLimit = limit;
+
+    if (limit === 0) {
+      input.removeAttribute("role");
+      input.removeAttribute("aria-autocomplete");
+      input.removeAttribute("aria-controls");
+      input.removeAttribute("aria-expanded");
+
+      return;
+    }
+
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-autocomplete", "list");
+    input.setAttribute("aria-controls", list.id);
+    input.setAttribute("aria-expanded", "false");
+  }
+
+  async function updatePreview(event) {
     const request = ++revision;
-    const showServiceIcons = getPreferences().showServiceIcons && serviceIconsSupported();
+    const preferences = getPreferences();
+    const showServiceIcons = preferences.showServiceIcons && serviceIconsSupported();
     let destination;
+
+    if (suggestionLimit !== preferences.bangSuggestionLimit) {
+      configureSuggestions(preferences.bangSuggestionLimit);
+    }
+
+    if (suggestionLimit && !suggestions && /(?:^|\s)!/u.test(input.value)) {
+      suggestions = createBangSuggestions({
+        input,
+        list,
+        updatePreview,
+        limit: suggestionLimit,
+        composing: event?.isComposing,
+      });
+    }
+
+    void suggestions?.update(showServiceIcons);
 
     if (!showServiceIcons) {
       showSearchIcon();
@@ -152,9 +193,26 @@ export function createSearchForm({ form, input, icon, service, getPreferences, o
 
   // Plain Enter and clicks submit the form; modified ones open elsewhere instead.
   input.addEventListener("keydown", (event) => {
+    if (event.isComposing) {
+      return;
+    }
+
+    if (suggestions?.handleKey(event)) {
+      event.preventDefault();
+
+      return;
+    }
+
+    if (event.key === "Escape") {
+      event.preventDefault();
+      input.blur();
+
+      return;
+    }
+
     const disposition = dispositionFor(event);
 
-    if (event.key !== "Enter" || event.isComposing || disposition === DISPOSITIONS.currentTab) {
+    if (event.key !== "Enter" || disposition === DISPOSITIONS.currentTab) {
       return;
     }
 
@@ -184,13 +242,6 @@ export function createSearchForm({ form, input, icon, service, getPreferences, o
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && event.target === input && !event.isComposing) {
-      event.preventDefault();
-      input.blur();
-
-      return;
-    }
-
     const action = searchKeyAction(event, {
       typeToSearch: getPreferences().typeToSearch,
       hasQuery: input.value !== "",

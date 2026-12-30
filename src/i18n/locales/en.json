@@ -47,6 +47,8 @@
   "backgroundHelium": "Helium",
   "darkBackground": "Dark background",
   "typeToSearch": "Type anywhere to search",
+  "bangSuggestions": "Bang suggestions",
+  "off": "Off",
   "typeToSearchHelp": "Typing on this page goes straight to the search field. When this is off, press / first.",
   "showServiceIcons": "Show service icons",
   "serviceIconsHelp": "Uses site icons already saved in your browser, in the search field and for pinned sites. Nothing is downloaded. Turning this on asks for permission to read them.",

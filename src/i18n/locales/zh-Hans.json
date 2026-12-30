@@ -47,6 +47,8 @@
   "backgroundHelium": "Helium",
   "darkBackground": "深色背景",
   "typeToSearch": "在任意位置输入即可搜索",
+  "bangSuggestions": "Bang 快捷搜索建议",
+  "off": "关闭",
   "typeToSearchHelp": "在此页面上输入的内容会直接进入搜索框。关闭后，需先按 / 键。",
   "showServiceIcons": "显示服务图标",
   "serviceIconsHelp": "在搜索框和固定的网站中使用浏览器已保存的网站图标，不会下载任何内容。开启时会请求读取这些图标的权限。",

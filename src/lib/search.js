@@ -6,7 +6,7 @@ const CATALOG_URL = new URL("../data/bangs.json", import.meta.url);
 let resolverRequest;
 
 // Fetch and parse the catalog only when the input contains a bang. Retry after failures.
-function loadBangResolver() {
+export function loadBangResolver() {
   resolverRequest ??= fetch(CATALOG_URL)
     .then((response) => {
       if (!response.ok) {
@@ -31,7 +31,7 @@ export async function resolveSearchDestination(value) {
     return destination;
   }
 
-  const resolveBang = await loadBangResolver();
+  const { resolveBang } = await loadBangResolver();
 
   return resolveBang(destination.query) ?? destination;
 }

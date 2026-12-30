@@ -2,6 +2,7 @@ import markup from "./panel.html" with { type: "text" };
 import { createTimeFormatter } from "../lib/clock.js";
 import {
   backdrops,
+  BANG_SUGGESTION_LIMITS,
   DEFAULT_PAGE_COLOR,
   fontFamily,
   fonts,
@@ -123,6 +124,12 @@ export function createSettings({
     find("language").add(new Option(name, code));
   }
 
+  for (const limit of BANG_SUGGESTION_LIMITS) {
+    if (limit > 0) {
+      find("bang-suggestion-limit").add(new Option(String(limit)));
+    }
+  }
+
   const fields = [
     ["language", "language"],
     ["background", "background"],
@@ -131,6 +138,7 @@ export function createSettings({
     ["show-seconds", "showSeconds"],
     ["show-date", "showDate"],
     ["type-to-search", "typeToSearch"],
+    ["bang-suggestion-limit", "bangSuggestionLimit", Number],
     ["show-pinned-sites", "showPinnedSites"],
     ["show-service-icons", "showServiceIcons"],
     ...["ui", "mono", "clock", "date", "search"].map((key) => [`${key}-font`, `${key}Font`]),
@@ -510,13 +518,13 @@ export function createSettings({
     showSyncStatus();
   }
 
-  for (const [id, key] of fields) {
+  for (const [id, key, parse] of fields) {
     find(id).addEventListener("change", async (event) => {
       const field = event.target;
       const value = field.type === "checkbox" ? field.checked : field.value;
 
       // Some changes wait for a permission prompt and may be declined.
-      await onChange(key, value);
+      await onChange(key, parse ? parse(value) : value);
       sync();
     });
   }

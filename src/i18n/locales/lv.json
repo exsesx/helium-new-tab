@@ -47,6 +47,8 @@
   "backgroundHelium": "Helium",
   "darkBackground": "Tumšais fons",
   "typeToSearch": "Rakstiet jebkur, lai meklētu",
+  "bangSuggestions": "Ieteikumi komandām ar !",
+  "off": "Izslēgts",
   "typeToSearchHelp": "Šajā lapā ierakstītais nonāk tieši meklēšanas laukā. Kad izslēgts, vispirms nospiediet /.",
   "showServiceIcons": "Rādīt pakalpojumu ikonas",
   "serviceIconsHelp": "Izmanto pārlūkā jau saglabātās vietņu ikonas meklēšanas laukā un piespraustajām vietnēm. Nekas netiek lejupielādēts. Ieslēdzot tiek prasīta atļauja tās lasīt.",

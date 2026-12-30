@@ -47,6 +47,8 @@
   "backgroundHelium": "Helium",
   "darkBackground": "Tamna pozadina",
   "typeToSearch": "Kucajte bilo gdje za pretragu",
+  "bangSuggestions": "Prijedlozi za prečice s !",
+  "off": "Isključeno",
   "typeToSearchHelp": "Tekst otkucan na ovoj stranici ide pravo u polje za pretragu. Kada je isključeno, prvo pritisnite /.",
   "showServiceIcons": "Prikaži ikone servisa",
   "serviceIconsHelp": "Koristi ikone stranica već sačuvane u pregledniku, u polju za pretragu i za prikačene stranice. Ništa se ne preuzima. Uključivanje traži dozvolu za njihovo čitanje.",

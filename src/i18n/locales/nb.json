@@ -47,6 +47,8 @@
   "backgroundHelium": "Helium",
   "darkBackground": "Mørk bakgrunn",
   "typeToSearch": "Skriv hvor som helst for å søke",
+  "bangSuggestions": "Forslag til bangs",
+  "off": "Av",
   "typeToSearchHelp": "Det du skriver på siden, går rett til søkefeltet. Når det er slått av, trykker du først på /.",
   "showServiceIcons": "Vis tjenesteikoner",
   "serviceIconsHelp": "Bruker nettstedikoner som allerede er lagret i nettleseren, i søkefeltet og for festede nettsteder. Ingenting lastes ned. Når du slår det på, blir du bedt om tillatelse til å lese dem.",

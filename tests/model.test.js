@@ -33,6 +33,16 @@ test("validates display and font preferences, ignoring legacy shortcuts", () => 
   expect(readPreferences(null).showSeconds).toBe(false);
 });
 
+test("bang suggestions default to five and accept only the menu limits", () => {
+  for (const limit of [undefined, -1, 1, 4, "0"]) {
+    expect(readPreferences({ bangSuggestionLimit: limit }).bangSuggestionLimit).toBe(5);
+  }
+
+  for (const limit of [0, 3, 5, 8]) {
+    expect(readPreferences({ bangSuggestionLimit: limit }).bangSuggestionLimit).toBe(limit);
+  }
+});
+
 test("custom font names survive preferences and stay literal CSS families", () => {
   const saved = readPreferences({
     clockFont: "custom",

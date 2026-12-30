@@ -3,6 +3,7 @@ import { languages } from "../i18n/languages.js";
 export const PREFERENCES_KEY = "helium-tab";
 // Pinned sites sync as their own item, so the list stays within sync's per-item size limit.
 export const PINNED_SITES_KEY = "helium-tab-sites";
+export const BANG_SUGGESTION_LIMITS = [0, 3, 5, 8];
 export const DEFAULT_PAGE_COLOR = "#dbe4ff";
 export const backdrops = { theme: "theme", shimmer: "shimmer", solid: "solid" };
 
@@ -23,6 +24,7 @@ export const defaults = {
   showDate: true,
   showServiceIcons: false,
   typeToSearch: true,
+  bangSuggestionLimit: 5,
   showPinnedSites: false,
   uiFont: "system",
   monoFont: "system",
@@ -45,6 +47,7 @@ const ALLOWED = {
   backdrop: Object.values(backdrops),
   theme: ["system", "light", "dark"],
   timeFormat: ["auto", "12h", "24h"],
+  bangSuggestionLimit: BANG_SUGGESTION_LIMITS,
   uiFont: fontSources,
   monoFont: fontSources,
   clockFont: componentFonts,
