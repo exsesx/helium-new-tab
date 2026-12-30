@@ -120,6 +120,57 @@ for (const [name, colorScheme, preferences, background] of [
   });
 }
 
+test("arrow keys browse backgrounds without opening the photo picker", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Customize" }).click();
+  const solid = page.getByRole("radio", { name: "Solid color", exact: true });
+  const photo = page.getByRole("radio", { name: "Personal photo" });
+  const choosers = [];
+  page.on("filechooser", (chooser) => choosers.push(chooser));
+
+  await solid.check();
+  await solid.press("ArrowRight");
+
+  await expect(photo).toBeFocused();
+  await expect(solid).toBeChecked();
+  expect(choosers).toHaveLength(0);
+
+  await page.keyboard.press("ArrowDown");
+
+  const theme = page.locator('input[name="backdrop"][value="theme"]');
+  await expect(theme).toBeChecked();
+  await expect(theme).toBeFocused();
+
+  await page.keyboard.press("ArrowUp");
+
+  await expect(photo).toBeFocused();
+  await expect(theme).toBeChecked();
+  expect(choosers).toHaveLength(0);
+
+  await page.keyboard.press("ArrowLeft");
+
+  await expect(solid).toBeChecked();
+  await expect(solid).toBeFocused();
+  expect(choosers).toHaveLength(0);
+});
+
+for (const key of ["Space", "Enter"]) {
+  test(`${key} opens the photo picker after arrow navigation`, async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Customize" }).click();
+    const solid = page.getByRole("radio", { name: "Solid color", exact: true });
+    await solid.check();
+    await solid.press("ArrowRight");
+
+    const chooser = page.waitForEvent("filechooser");
+    await page.keyboard.press(key);
+    await (await chooser).setFiles("src/assets/extension-icon-256.png");
+
+    await expect(page.getByRole("radio", { name: "Personal photo" })).toBeChecked();
+    await expect(page.locator("html")).toHaveCSS("background-image", /blob:/);
+  });
+}
+
 test("chooses a local wallpaper, paints it without app.js, and removes it across tabs", async ({
   page,
   context,
