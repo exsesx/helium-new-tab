@@ -63,6 +63,7 @@ export function createSettings({
   const chooseWallpaper = find("choose-wallpaper");
   const resetWallpaper = find("reset-wallpaper");
   const thumbnail = find("wallpaper-thumbnail");
+  const backdropChoices = dialog.querySelector(".backdrop-choices");
   const photoChoice = dialog.querySelector('input[name="backdrop"][value="photo"]');
   const wallpaperError = find("wallpaper-error");
   const pageColor = find("page-color");
@@ -73,6 +74,25 @@ export function createSettings({
   }
 
   chooseWallpaper.addEventListener("click", () => wallpaper.click());
+
+  // Arrow navigation fires a click and a change on the newly focused radio, just like Space.
+  let navigatingBackdrops = false;
+
+  backdropChoices.addEventListener("keydown", (event) => {
+    navigatingBackdrops = event.key.startsWith("Arrow");
+
+    if (event.target === photoChoice && event.key === "Enter") {
+      event.preventDefault();
+
+      if (!event.repeat) {
+        photoChoice.click();
+      }
+    }
+  });
+
+  backdropChoices.addEventListener("keyup", () => {
+    navigatingBackdrops = false;
+  });
 
   pageColor.addEventListener("change", () => {
     onChange("pageColor", pageColor.value);
@@ -409,7 +429,10 @@ export function createSettings({
 
         if (wantsPhoto && !photo) {
           sync();
-          wallpaper.click();
+
+          if (!navigatingBackdrops) {
+            wallpaper.click();
+          }
 
           return;
         }
